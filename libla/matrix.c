@@ -35,15 +35,15 @@ void Matrix_Destroy(Matrix *self) {
 }
 
 // TODO: make speedier using `memcpy` or something else other than this double for loop
-Matrix Matrix_Copy(Matrix *toCopy) {
-    Matrix copied = Matrix_NewEmpty(toCopy->rows, toCopy->cols);
+Matrix Matrix_Copy(Matrix toCopy) {
+    Matrix copied = Matrix_NewEmpty(toCopy.rows, toCopy.cols);
     
-    for (size_t row = 0; row < toCopy->rows; row++) {
-        for (size_t col = 0; col < toCopy->cols; col++) {
+    for (size_t row = 0; row < toCopy.rows; row++) {
+        for (size_t col = 0; col < toCopy.cols; col++) {
             Matrix_SetCell(
                 &copied,
                 row, col,
-                Matrix_GetCell(toCopy, row, col)
+                Matrix_GetCell(&toCopy, row, col)
             );
         }
     }

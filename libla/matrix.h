@@ -78,7 +78,7 @@ Matrix Matrix_NewEmpty(size_t rows, size_t cols);
  * 
  * @returns The matrix, copied.
  */
-Matrix Matrix_Copy(Matrix *toCopy);
+Matrix Matrix_Copy(Matrix toCopy);
 
 void Matrix_DestroyScalarVec(Matrix *self);
 void Matrix_DestroyArray(Matrix *self);
