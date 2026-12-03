@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-#include "../common.h"
+#include "libla/common.h"
 
 static float FullMatrix_GetAtIndex(Matrix *self, uint64_t index) {
     return self->cells.asFloatVec[index];

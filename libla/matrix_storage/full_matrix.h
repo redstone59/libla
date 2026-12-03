@@ -1,7 +1,7 @@
 #ifndef LA_FULLMATRIX_H_
 #define LA_FULLMATRIX_H_
 
-#include "../matrix.h"
+#include "libla/matrix.h"
 
 Matrix FullMatrix_New(uint64_t rows, uint64_t cols, float* cells);
 

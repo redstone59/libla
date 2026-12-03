@@ -1,7 +1,7 @@
 #ifndef LA_SPARSE_MATRIX_H_
 #define LA_SPARSE_MATRIX_H_
 
-#include "../matrix.h"
+#include "libla/matrix.h"
 #include <stddef.h>
 
 /**
