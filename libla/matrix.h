@@ -2,7 +2,6 @@
 #define LA_MATRIX_H_
 
 #include <stddef.h>
-#include <stdint.h>
 
 #include "libla/array/arrays.h"
 #include "range.h"
