@@ -1,22 +1,22 @@
 #include "scalar_matrix.h"
 
-static Scalar ScalarMatrix_GetAtIndex(Matrix *self, uint64_t index) {
+static Scalar ScalarMatrix_GetAtIndex(Matrix *self, size_t index) {
     return *self->cells.asStatic;
 }
 
-static Scalar ScalarMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
+static Scalar ScalarMatrix_GetCell(Matrix *self, size_t row, size_t col) {
     return *self->cells.asStatic;
 }
 
-static void ScalarMatrix_SetIndex(Matrix *self, uint64_t index, Scalar value) {
+static void ScalarMatrix_SetIndex(Matrix *self, size_t index, Scalar value) {
     return;
 }
 
-static void ScalarMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, Scalar value) {
+static void ScalarMatrix_SetCell(Matrix *self, size_t row, size_t col, Scalar value) {
     return;
 }
 
-static void ScalarMatrix_SwapRows(Matrix *self, uint64_t rowA, uint64_t rowB) {
+static void ScalarMatrix_SwapRows(Matrix *self, size_t rowA, size_t rowB) {
     return;
 }
 
@@ -32,7 +32,7 @@ static MatrixVTable scalarMethods = (MatrixVTable) {
     .SwapRows = ScalarMatrix_SwapRows
 };
 
-Matrix ScalarMatrix_New(uint64_t rows, uint64_t cols, Scalar *value) {
+Matrix ScalarMatrix_New(size_t rows, size_t cols, Scalar *value) {
     return (Matrix) {
         .rows = rows,
         .cols = cols,

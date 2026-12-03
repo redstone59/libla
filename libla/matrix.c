@@ -184,21 +184,21 @@ void Matrix_AddMultipleOfRow(Matrix *self, Scalar multiplier, size_t rowA, size_
     }
 }
 
-Matrix Matrix_Augment(Matrix *left, Matrix *right) {
-    panic_if(left->rows != right->rows, "Attempted to augment two matrices with different row counts");
+Matrix Matrix_Augment(Matrix left, Matrix right) {
+    panic_if(left.rows != right.rows, "Attempted to augment two matrices with different row counts");
 
-    size_t rows = left->rows;
-    size_t cols = left->cols + right->cols;
+    size_t rows = left.rows;
+    size_t cols = left.cols + right.cols;
     Scalar *elements = GC_Alloc(rows * cols * sizeof(Scalar));
 
     size_t index = 0;
     for (size_t row = 0; row < rows; row++) {
         for (size_t col = 0; col < cols; col++) {
             Scalar cell;
-            if (col < left->rows) {
-                cell = Matrix_GetCell(left, row, col);
+            if (col < left.rows) {
+                cell = Matrix_GetCell(&left, row, col);
             } else {
-                cell = Matrix_GetCell(right, row, col - left->cols);
+                cell = Matrix_GetCell(&right, row, col - left.cols);
             }
             
             elements[index] = cell;

@@ -36,7 +36,7 @@ static void SparseMatrix__Mark(Matrix *self) {
     GC_Mark(self->cells.asArrays);
 }
 
-static Scalar SparseMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
+static Scalar SparseMatrix_GetCell(Matrix *self, size_t row, size_t col) {
     ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
@@ -51,14 +51,14 @@ static Scalar SparseMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
     return 0;
 }
 
-static Scalar SparseMatrix_GetAtIndex(Matrix *self, uint64_t index) {
-    uint64_t row = index / self->cols;
-    uint64_t col = index % self->cols;
+static Scalar SparseMatrix_GetAtIndex(Matrix *self, size_t index) {
+    size_t row = index / self->cols;
+    size_t col = index % self->cols;
     
     return SparseMatrix_GetCell(self, row, col);
 }
 
-static void SparseMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, Scalar value) {
+static void SparseMatrix_SetCell(Matrix *self, size_t row, size_t col, Scalar value) {
     ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
@@ -95,14 +95,14 @@ static void SparseMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, Scala
     return;
 }
 
-static void SparseMatrix_SetIndex(Matrix *self, uint64_t index, Scalar value) {
-    uint64_t row = index / self->cols;
-    uint64_t col = index % self->cols;
+static void SparseMatrix_SetIndex(Matrix *self, size_t index, Scalar value) {
+    size_t row = index / self->cols;
+    size_t col = index % self->cols;
     
     SparseMatrix_SetCell(self, row, col, value);
 }
 
-static void SparseMatrix_SwapRows(Matrix *self, uint64_t rowA, uint64_t rowB) {
+static void SparseMatrix_SwapRows(Matrix *self, size_t rowA, size_t rowB) {
     ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
@@ -134,7 +134,7 @@ static MatrixVTable sparseMethods = {
     .SwapRows = SparseMatrix_SwapRows
 };
 
-Matrix SparseMatrix_New(uint64_t rows, uint64_t cols, Scalar **vecs, size_t nz, size_t capacity)
+Matrix SparseMatrix_New(size_t rows, size_t cols, Scalar **vecs, size_t nz, size_t capacity)
 {
     // NOTE: maybe pull out this initialisation code into own function SparseMatrix__InitVecs()?
     ValueArray rowArr = {0};

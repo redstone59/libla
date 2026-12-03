@@ -94,8 +94,8 @@ Matrix Matrix_Transpose(Matrix a) {
     Scalar* elements = GC_Alloc(numElements * sizeof(Scalar));
     Matrix transposed = Matrix_New(a.cols, a.rows, elements);
 
-    for (uint64_t row = 0; row < a.rows; row++) {
-        for (uint64_t col = 0; col < a.cols; col++) {
+    for (size_t row = 0; row < a.rows; row++) {
+        for (size_t col = 0; col < a.cols; col++) {
             Matrix_SetCell(
                 &transposed, 
                 col, row, 

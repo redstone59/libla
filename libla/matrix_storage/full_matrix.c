@@ -4,23 +4,23 @@
 
 #include "libla/common.h"
 
-static Scalar FullMatrix_GetAtIndex(Matrix *self, uint64_t index) {
+static Scalar FullMatrix_GetAtIndex(Matrix *self, size_t index) {
     return self->cells.asStatic[index];
 }
 
-static Scalar FullMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
+static Scalar FullMatrix_GetCell(Matrix *self, size_t row, size_t col) {
     return FullMatrix_GetAtIndex(self, Matrix_CellToIndex(self, row, col));
 }
 
-static void FullMatrix_SetIndex(Matrix *self, uint64_t index, Scalar value) {
+static void FullMatrix_SetIndex(Matrix *self, size_t index, Scalar value) {
     self->cells.asStatic[index] = value;
 }
 
-static void FullMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, Scalar value) {
+static void FullMatrix_SetCell(Matrix *self, size_t row, size_t col, Scalar value) {
     FullMatrix_SetIndex(self, Matrix_CellToIndex(self, row, col), value);
 }
 
-static void FullMatrix_SwapRows(Matrix *self, uint64_t rowA, uint64_t rowB) {
+static void FullMatrix_SwapRows(Matrix *self, size_t rowA, size_t rowB) {
     Scalar *temp[self->cols];
     memset(temp, 0, sizeof(temp));
 
@@ -45,7 +45,7 @@ static MatrixVTable fullMethods = (MatrixVTable) {
     .SwapRows = FullMatrix_SwapRows,
 };
 
-Matrix FullMatrix_New(uint64_t rows, uint64_t cols, Scalar *cells)
+Matrix FullMatrix_New(size_t rows, size_t cols, Scalar *cells)
 {
     return (Matrix){
         .rows = rows,

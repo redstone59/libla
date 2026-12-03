@@ -1,5 +1,6 @@
 #include <stdio.h>
 
+#define LA_SCALAR_TYPE double
 #include "libla/gc/gc.h"
 
 #include "libla/matrix.h"
@@ -21,24 +22,24 @@ int main(int argc, char** argv) {
         5
     });
 
-    Matrix Ab = Matrix_Augment(&A, &b);
+    Matrix Ab = Matrix_Augment(A, b);
     printf("[A|b] =\n");
-    Matrix_Print(&Ab, "%.0f");
+    Matrix_Print(&Ab, "%.0lf");
     
     // Perform Gaussian elimination and backward substitution to solve.
     Matrix Uz = Matrix_Copy(&Ab);
     GaussianElimination(&Uz);
     printf("[U|z] =\n");
-    Matrix_Print(&Uz, "%.0f");
+    Matrix_Print(&Uz, "%.0lf");
 
     Matrix x = BackwardSubstitutionAugmented(Uz, 1);
     printf("x =\n");
-    Matrix_Print(&x, "%.0f");
+    Matrix_Print(&x, "%.0lf");
 
     // Check that A * x is equal to b.
     Matrix check = Matrix_Multiply(A, x);
     printf("A * x =\n");
-    Matrix_Print(&check, "%.0f");
+    Matrix_Print(&check, "%.0lf");
     
     GC_Destroy();
     return 0;

@@ -152,7 +152,7 @@ void Matrix_AddMultipleOfRow(Matrix *self, Scalar multiplier, size_t rowA, size_
  * 
  * @returns The two matrices augmented.
  */
-Matrix Matrix_Augment(Matrix *left, Matrix *right);
+Matrix Matrix_Augment(Matrix left, Matrix right);
 
 // TODO: make this not assume full storage matrix only
 size_t Matrix_CellToIndex(Matrix *self, size_t row, size_t col);
