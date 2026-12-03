@@ -12,12 +12,11 @@ FILES=./libla/matrix.c ./libla/arithmetic.c ./libla/logging.c ${MATRIX_STORAGE_F
 OBJECT_NAME=libla
 
 init:
-	@mkdir bin
 	@mkdir build
+	@mkdir build/objects
 
 clean:
 	@rm -r ./build
-	@rm -r ./bin
 	@make init
 
 main: main.c
@@ -33,19 +32,19 @@ main: main.c
 static: ${FILES}
 	@echo Compiling libla to static library...
 	${CC} ${CFLAGS} -c $^
-	@mv *.o ./build
-	ar rvs ${OBJECT_NAME}.a build/*
-	@mv ${OBJECT_NAME}.a ./bin
+	@mv *.o ./build/objects
+	ar rvs ${OBJECT_NAME}.a build/objects/*
+	@mv ${OBJECT_NAME}.a ./build
 
 shared: ${FILES}
 # TODO: do metaprogramming so then it also automatically creates the header file
 #       better yet, turn it into a header-only library. that would be cool.
 	${CC} ${CFLAGS} -shared -o ${OBJECT_NAME}.so -fPIC ${FILES}
-	@mv ${OBJECT_NAME}.so ./bin
+	@mv ${OBJECT_NAME}.so ./build
 
 debug: ${FILES}
 	${CC} ${CFLAGS} -ggdb -fsanitize=address -o main main.c ${FILES} -DLA_LOG_THRESHOLD=LA_LOGLEVEL_DEBUG
-	@mv main ./bin
+	@mv main ./build
 
 test:
 	@echo TODO: test
