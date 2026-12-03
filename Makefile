@@ -1,5 +1,7 @@
 CC=gcc
 CFLAGS=-Wall -std=c99 -I.
+# is -I. necessary here?
+# seems like it's only needed for `make debug` but not `make main`.
 
 GC_FILES=./libla/gc/gc.c
 ALGORITHM_FILES=./libla/algorithms/gaussian_elimination.c

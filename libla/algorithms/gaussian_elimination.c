@@ -1,5 +1,5 @@
 #include "gaussian_elimination.h"
-#include "../common.h"
+#include "libla/common.h"
 
 void GaussianElimination(Matrix *a) {
     // Derived from https://en.wikipedia.org/wiki/Gaussian_elimination#Pseudocode

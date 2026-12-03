@@ -1,6 +1,6 @@
 #include "substitutions.h"
 
-#include "../../common.h"
+#include "libla/common.h"
 #include <stdio.h>
 
 // TODO: allow for `b` with more than one column

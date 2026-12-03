@@ -1,7 +1,7 @@
 #ifndef LA_SUBSTITUTIONS_H_
 #define LA_SUBSTITUTIONS_H_
 
-#include "../../matrix.h"
+#include "libla/matrix.h"
 #include <stddef.h>
 
 /**
