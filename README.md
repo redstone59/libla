@@ -96,7 +96,7 @@ As long as you don't use generative artificial intelligence tools, then I'll tak
 $ make init
 ```
 
-This creates two subdirectories that the Makefile compiles into.
+This creates the subdirectories that the Makefile compiles into.
 
 ## Cleaning
 
@@ -104,7 +104,7 @@ This creates two subdirectories that the Makefile compiles into.
 $ make clean
 ```
 
-Removes all files inside of `./bin/` and `./build/`.
+Removes all files inside of `./build/`.
 
 ## Building normally
 
