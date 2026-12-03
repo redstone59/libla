@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "array/dynamic_array.h"
+#include "libla/array/float_array.h"
 #include "range.h"
 
 typedef struct Matrix Matrix;
@@ -44,8 +44,8 @@ struct Matrix {
 
     union {
         float *asFloatVec;
-        DynamicArray asVec;
-        DynamicArray *asArrays;
+        FloatArray asVec;
+        FloatArray *asArrays;
     } cells;
 
     MatrixVTable *methods;

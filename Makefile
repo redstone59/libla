@@ -1,7 +1,6 @@
 CC=gcc
-CFLAGS=-Wall -std=c99
+CFLAGS=-Wall -std=c99 -I.
 
-DA_FILES=./libla/array/dynamic_array.c
 GC_FILES=./libla/gc/gc.c ./libla/gc/allocation_array.c
 ALGORITHM_FILES=./libla/algorithms/gaussian_elimination.c
 SOLVER_FILES=./libla/algorithms/solvers/substitutions.c

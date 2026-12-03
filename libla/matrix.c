@@ -26,7 +26,7 @@ void Matrix_DestroyFloatVec(Matrix *self) {
 }
 
 void Matrix_DestroyArray(Matrix *self) {
-    DynamicArray_Free(&self->cells.asVec);
+    Array_Free(self->cells.asVec);
 }
 
 void Matrix_Destroy(Matrix *self) {

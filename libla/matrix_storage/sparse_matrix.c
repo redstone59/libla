@@ -8,25 +8,25 @@
 #define LA_SPARSE_COL_VEC_INDEX 1
 #define LA_SPARSE_VAL_VEC_INDEX 2
 
-static void SparseMatrix__GetVecs(Matrix *self, DynamicArray **rowVec, DynamicArray **colVec, DynamicArray **valVec) {
+static void SparseMatrix__GetVecs(Matrix *self, FloatArray **rowVec, FloatArray **colVec, FloatArray **valVec) {
     *rowVec = &self->cells.asArrays[LA_SPARSE_ROW_VEC_INDEX];
     *colVec = &self->cells.asArrays[LA_SPARSE_COL_VEC_INDEX];
     *valVec = &self->cells.asArrays[LA_SPARSE_VAL_VEC_INDEX];
 }
 
 static void SparseMatrix__Destroy(Matrix *self) {
-    DynamicArray *rowVec, *colVec, *valVec;
+    FloatArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
-    DynamicArray_Free(rowVec);
-    DynamicArray_Free(colVec);
-    DynamicArray_Free(valVec);
+    Array_Free(*rowVec);
+    Array_Free(*colVec);
+    Array_Free(*valVec);
 
     GC_Free(self->cells.asArrays);
 }
 
 static void SparseMatrix__Mark(Matrix *self) {
-    DynamicArray *rowVec, *colVec, *valVec;
+    FloatArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     GC_Mark(&rowVec->elements);
@@ -37,14 +37,14 @@ static void SparseMatrix__Mark(Matrix *self) {
 }
 
 static float SparseMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
-    DynamicArray *rowVec, *colVec, *valVec;
+    FloatArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     // TODO: change to binary search/other search alg
     //       for speed
     for (int i = 0; i < self->count; i++) {
-        if (DynamicArray_Get(rowVec, i) == row && DynamicArray_Get(colVec, i) == col) {
-            return DynamicArray_Get(valVec, i);
+        if (Array_Get(*rowVec, i) == row && Array_Get(*colVec, i) == col) {
+            return Array_Get(*valVec, i);
         }
     }
 
@@ -59,23 +59,23 @@ static float SparseMatrix_GetAtIndex(Matrix *self, uint64_t index) {
 }
 
 static void SparseMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, float value) {
-    DynamicArray *rowVec, *colVec, *valVec;
+    FloatArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     // TODO: change to binary search/other search alg
     //       for speed
     for (int i = 0; i < self->count; i++) {
-        float currentRow = DynamicArray_Get(rowVec, i);
-        float currentCol = DynamicArray_Get(colVec, i);
+        float currentRow = Array_Get(*rowVec, i);
+        float currentCol = Array_Get(*colVec, i);
         // If we're overwriting a non-zero cell, then overwrite it.
         if (currentRow == row && currentCol == col) {
             if (value == 0) {
-                DynamicArray_RemoveAt(rowVec, i);
-                DynamicArray_RemoveAt(colVec, i);
-                DynamicArray_RemoveAt(valVec, i);
+                Array_RemoveAt(*rowVec, i);
+                Array_RemoveAt(*colVec, i);
+                Array_RemoveAt(*valVec, i);
                 self->count--;
             } else {
-                DynamicArray_Set(valVec, i, value);
+                Array_Set(*valVec, i, value);
             }
             return;
         }
@@ -83,9 +83,9 @@ static void SparseMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, float
         // Otherwise, insert new element before element that comes after it.
         if (currentRow > row || (currentRow == row && currentCol > col)) {
             if (value != 0) {
-                DynamicArray_Insert(rowVec, i, row);
-                DynamicArray_Insert(colVec, i, col);
-                DynamicArray_Insert(valVec, i, value);
+                Array_Insert(*rowVec, i, row);
+                Array_Insert(*colVec, i, col);
+                Array_Insert(*valVec, i, value);
                 self->count++;
             }
             return;
@@ -103,18 +103,18 @@ static void SparseMatrix_SetIndex(Matrix *self, uint64_t index, float value) {
 }
 
 static void SparseMatrix_SwapRows(Matrix *self, uint64_t rowA, uint64_t rowB) {
-    DynamicArray *rowVec, *colVec, *valVec;
+    FloatArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     for (size_t i = 0; i < rowVec->count; i++) {
-        float row = DynamicArray_Get(rowVec, i);
+        float row = Array_Get(*rowVec, i);
         if (row == rowA) {
-            DynamicArray_Set(rowVec, i, rowB);
+            Array_Set(*rowVec, i, rowB);
             continue;
         }
 
         if (row == rowB) {
-            DynamicArray_Set(rowVec, i, rowA);
+            Array_Set(*rowVec, i, rowA);
             continue;
         }
     }
@@ -137,21 +137,24 @@ static MatrixVTable sparseMethods = {
 Matrix SparseMatrix_New(uint64_t rows, uint64_t cols, float **vecs, size_t nz, size_t capacity)
 {
     // NOTE: maybe pull out this initialisation code into own function SparseMatrix__InitVecs()?
-    DynamicArray rowArr = DynamicArray_New(capacity);
-    DynamicArray colArr = DynamicArray_New(capacity);
-    DynamicArray valArr = DynamicArray_New(capacity);
+    FloatArray rowArr = {0};
+    Array_Reserve(rowArr, capacity);
+    FloatArray colArr = {0};
+    Array_Reserve(colArr, capacity);
+    FloatArray valArr = {0};
+    Array_Reserve(valArr, capacity);
 
     float *rowVec = vecs[LA_SPARSE_ROW_VEC_INDEX];
     float *colVec = vecs[LA_SPARSE_COL_VEC_INDEX];
     float *valVec = vecs[LA_SPARSE_VAL_VEC_INDEX];
 
     for (size_t i = 0; i < nz; i++) {
-        DynamicArray_Append(&rowArr, rowVec[i]);
-        DynamicArray_Append(&colArr, colVec[i]);
-        DynamicArray_Append(&valArr, valVec[i]);
+        Array_Push(rowArr, rowVec[i]);
+        Array_Push(colArr, colVec[i]);
+        Array_Push(valArr, valVec[i]);
     }
 
-    DynamicArray *arrays = GC_Alloc(3 * sizeof(DynamicArray));
+    FloatArray *arrays = GC_Alloc(3 * sizeof(FloatArray));
     arrays[LA_SPARSE_ROW_VEC_INDEX] = rowArr;
     arrays[LA_SPARSE_COL_VEC_INDEX] = colArr;
     arrays[LA_SPARSE_VAL_VEC_INDEX] = valArr;
