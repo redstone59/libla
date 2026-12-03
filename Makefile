@@ -1,7 +1,7 @@
 CC=gcc
 CFLAGS=-Wall -std=c99 -I.
 
-GC_FILES=./libla/gc/gc.c ./libla/gc/allocation_array.c
+GC_FILES=./libla/gc/gc.c
 ALGORITHM_FILES=./libla/algorithms/gaussian_elimination.c
 SOLVER_FILES=./libla/algorithms/solvers/substitutions.c
 MATRIX_STORAGE_FILES=./libla/matrix_storage/full_matrix.c ./libla/matrix_storage/scalar_matrix.c ./libla/matrix_storage/sparse_matrix.c

@@ -16,12 +16,12 @@ int main(int argc, char** argv) {
     GC_Init(256);
 
     // Create matrix-vector problem.
-    Matrix A = Matrix_New(3, 3, (float[9]) {
+    Matrix A = Matrix_New(3, 3, (Scalar[9]) {
          1,  1,  1,
         -3, -1,  2,
          0,  4, -1
     });
-    Matrix b = Matrix_New(3, 1, (float[3]) {
+    Matrix b = Matrix_New(3, 1, (Scalar[3]) {
         6,
         1,
         5
@@ -88,6 +88,8 @@ As long as you don't use generative artificial intelligence tools, then I'll tak
 - `LA_LOG_THRESHOLD` (`./libla/logging.h`): Defines the minimum level a log needs to be to be printed. Defaults to `LA_LOGLEVEL_ERR`.
 - `LA_LOG_NO_COLOUR` (`./libla/logging.c`): Removes ASCII escape sequences from logs.
 
+- `LA_SCALAR_TYPE` (`./libla/common.h`): Used to define the type of scalars. If undefined, matrices will contain `float`s.
+
 ## Initialising the directory
 
 ```console
@@ -129,4 +131,4 @@ $ make so
 
 ---
 
-*Last modified: 27/11/26*
+*Last modified: 3/12/26*

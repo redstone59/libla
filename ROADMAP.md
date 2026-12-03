@@ -10,7 +10,7 @@
         - [ ] Triangular/Symmetric
         - [ ] Banded matrices
         - [ ] Be able to convert between any of these matrix types
-    - [ ] Be able to use types other than `float`s in matrices
+    - [x] Be able to use types other than `float`s in matrices
         - [ ] Non-primitive types allowed with type generic math macros
 
 - **Memory**

@@ -1,7 +1,8 @@
 #include "gc.h"
 
-#include <stdio.h>
 #include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
 
 #include "libla/common.h"
 
@@ -9,7 +10,17 @@
 #define DA_FREE LA_FREE
 #include "da/da.h"
 
-#include "allocation.h"
+typedef enum GCFlagPositions {
+    GC_MARK = 1 << 0,
+    GC_UNDESTROYABLE = 1 << 1 
+} GCFlagPositions;
+
+typedef uint8_t GCFlags;
+
+typedef struct GCAllocation {
+    void *ptr;
+    GCFlags flags;
+} GCAllocation;
 
 typedef struct AllocationArray {
     GCAllocation *elements;

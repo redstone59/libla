@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "libla/array/float_array.h"
+#include "libla/array/arrays.h"
 #include "range.h"
 
 typedef struct Matrix Matrix;
@@ -24,14 +24,14 @@ typedef struct MatrixVTable {
     void (*Destroy)(Matrix *self);
     void (*Mark)(Matrix *self);
 
-    float (*GetAtIndex)(Matrix *self, size_t index);
-    float (*GetCell)(Matrix *self, size_t row, size_t col);
-    void (*SetIndex)(Matrix *self, size_t index, float value);
-    void (*SetCell)(Matrix *self, size_t row, size_t col, float value);
+    Scalar (*GetAtIndex)(Matrix *self, size_t index);
+    Scalar (*GetCell)(Matrix *self, size_t row, size_t col);
+    void (*SetIndex)(Matrix *self, size_t index, Scalar value);
+    void (*SetCell)(Matrix *self, size_t row, size_t col, Scalar value);
 
     void (*SwapRows)(Matrix *self, size_t rowA, size_t rowB);
-    // void (*MultiplyRow)(Matrix *self, size_t row, float multiplier);
-    // void (*AddMultipleOfRow)(Matrix *self, float multiplier, size_t rowA, size_t rowB);
+    // void (*MultiplyRow)(Matrix *self, size_t row, Scalar multiplier);
+    // void (*AddMultipleOfRow)(Matrix *self, Scalar multiplier, size_t rowA, size_t rowB);
 } MatrixVTable;
 
 struct Matrix {
@@ -43,9 +43,9 @@ struct Matrix {
     MatrixKind kind;
 
     union {
-        float *asFloatVec;
-        FloatArray asVec;
-        FloatArray *asArrays;
+        Scalar *asStatic;
+        ValueArray asDynamic;
+        ValueArray *asArrays;
     } cells;
 
     MatrixVTable *methods;
@@ -60,7 +60,7 @@ struct Matrix {
  * 
  * @returns The `Matrix` according to provided parameters.
  */
-Matrix Matrix_New(size_t rows, size_t cols, float* cells);
+Matrix Matrix_New(size_t rows, size_t cols, Scalar *cells);
 
 /**
  * Creates a new matrix with all cells set to zero.
@@ -81,7 +81,7 @@ Matrix Matrix_NewEmpty(size_t rows, size_t cols);
  */
 Matrix Matrix_Copy(Matrix *toCopy);
 
-void Matrix_DestroyFloatVec(Matrix *self);
+void Matrix_DestroyScalarVec(Matrix *self);
 void Matrix_DestroyArray(Matrix *self);
 
 /**
@@ -91,7 +91,7 @@ void Matrix_DestroyArray(Matrix *self);
  */
 void Matrix_Destroy(Matrix *self); // TODO: properly implement
 
-void Matrix_MarkFloatVec(Matrix *self);
+void Matrix_MarkScalarVec(Matrix *self);
 void Matrix_MarkArray(Matrix *self);
 
 /**
@@ -101,10 +101,10 @@ void Matrix_MarkArray(Matrix *self);
  */
 void Matrix_Mark(Matrix *self);
 
-float Matrix_GetAtIndex(Matrix *self, size_t index);
-float Matrix_GetCell(Matrix *self, size_t row, size_t col);
-void Matrix_SetIndex(Matrix *self, size_t index, float value);
-void Matrix_SetCell(Matrix *self, size_t row, size_t col, float value);
+Scalar Matrix_GetAtIndex(Matrix *self, size_t index);
+Scalar Matrix_GetCell(Matrix *self, size_t row, size_t col);
+void Matrix_SetIndex(Matrix *self, size_t index, Scalar value);
+void Matrix_SetCell(Matrix *self, size_t row, size_t col, Scalar value);
 
 Matrix Matrix_GetRow(Matrix *self, size_t row);
 Matrix Matrix_GetCol(Matrix *self, size_t col);
@@ -131,7 +131,7 @@ void Matrix_SwapRows(Matrix *self, size_t rowA, size_t rowB);
  * @param row The row to multiply
  * @param multiplier The scalar to multiply the row by.
  */
-void Matrix_MultiplyRow(Matrix *self, size_t row, float multiplier);
+void Matrix_MultiplyRow(Matrix *self, size_t row, Scalar multiplier);
 
 /**
  * Adds a multiple of a row in place such that `rowB` = `rowB` + `multiplier` * `rowA` .
@@ -143,7 +143,7 @@ void Matrix_MultiplyRow(Matrix *self, size_t row, float multiplier);
  * @param rowA The row to add to `rowB`.
  * @param rowB The row that will be summed with `rowA * multiplier`.
  */
-void Matrix_AddMultipleOfRow(Matrix *self, float multiplier, size_t rowA, size_t rowB);
+void Matrix_AddMultipleOfRow(Matrix *self, Scalar multiplier, size_t rowA, size_t rowB);
 
 /**
  * Augments two matrices into one.

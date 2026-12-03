@@ -10,12 +10,12 @@ int main(int argc, char** argv) {
     GC_Init(256);
 
     // Create matrix-vector problem.
-    Matrix A = Matrix_New(3, 3, (float[9]) {
+    Matrix A = Matrix_New(3, 3, (Scalar[9]) {
          1,  1,  1,
         -3, -1,  2,
          0,  4, -1
     });
-    Matrix b = Matrix_New(3, 1, (float[3]) {
+    Matrix b = Matrix_New(3, 1, (Scalar[3]) {
         6,
         1,
         5

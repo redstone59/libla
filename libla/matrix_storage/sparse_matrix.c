@@ -8,14 +8,14 @@
 #define LA_SPARSE_COL_VEC_INDEX 1
 #define LA_SPARSE_VAL_VEC_INDEX 2
 
-static void SparseMatrix__GetVecs(Matrix *self, FloatArray **rowVec, FloatArray **colVec, FloatArray **valVec) {
+static void SparseMatrix__GetVecs(Matrix *self, ValueArray **rowVec, ValueArray **colVec, ValueArray **valVec) {
     *rowVec = &self->cells.asArrays[LA_SPARSE_ROW_VEC_INDEX];
     *colVec = &self->cells.asArrays[LA_SPARSE_COL_VEC_INDEX];
     *valVec = &self->cells.asArrays[LA_SPARSE_VAL_VEC_INDEX];
 }
 
 static void SparseMatrix__Destroy(Matrix *self) {
-    FloatArray *rowVec, *colVec, *valVec;
+    ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     Array_Free(*rowVec);
@@ -26,7 +26,7 @@ static void SparseMatrix__Destroy(Matrix *self) {
 }
 
 static void SparseMatrix__Mark(Matrix *self) {
-    FloatArray *rowVec, *colVec, *valVec;
+    ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     GC_Mark(&rowVec->elements);
@@ -36,8 +36,8 @@ static void SparseMatrix__Mark(Matrix *self) {
     GC_Mark(self->cells.asArrays);
 }
 
-static float SparseMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
-    FloatArray *rowVec, *colVec, *valVec;
+static Scalar SparseMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
+    ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     // TODO: change to binary search/other search alg
@@ -51,22 +51,22 @@ static float SparseMatrix_GetCell(Matrix *self, uint64_t row, uint64_t col) {
     return 0;
 }
 
-static float SparseMatrix_GetAtIndex(Matrix *self, uint64_t index) {
+static Scalar SparseMatrix_GetAtIndex(Matrix *self, uint64_t index) {
     uint64_t row = index / self->cols;
     uint64_t col = index % self->cols;
     
     return SparseMatrix_GetCell(self, row, col);
 }
 
-static void SparseMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, float value) {
-    FloatArray *rowVec, *colVec, *valVec;
+static void SparseMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, Scalar value) {
+    ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     // TODO: change to binary search/other search alg
     //       for speed
     for (int i = 0; i < self->count; i++) {
-        float currentRow = Array_Get(*rowVec, i);
-        float currentCol = Array_Get(*colVec, i);
+        Scalar currentRow = Array_Get(*rowVec, i);
+        Scalar currentCol = Array_Get(*colVec, i);
         // If we're overwriting a non-zero cell, then overwrite it.
         if (currentRow == row && currentCol == col) {
             if (value == 0) {
@@ -95,7 +95,7 @@ static void SparseMatrix_SetCell(Matrix *self, uint64_t row, uint64_t col, float
     return;
 }
 
-static void SparseMatrix_SetIndex(Matrix *self, uint64_t index, float value) {
+static void SparseMatrix_SetIndex(Matrix *self, uint64_t index, Scalar value) {
     uint64_t row = index / self->cols;
     uint64_t col = index % self->cols;
     
@@ -103,11 +103,11 @@ static void SparseMatrix_SetIndex(Matrix *self, uint64_t index, float value) {
 }
 
 static void SparseMatrix_SwapRows(Matrix *self, uint64_t rowA, uint64_t rowB) {
-    FloatArray *rowVec, *colVec, *valVec;
+    ValueArray *rowVec, *colVec, *valVec;
     SparseMatrix__GetVecs(self, &rowVec, &colVec, &valVec);
 
     for (size_t i = 0; i < rowVec->count; i++) {
-        float row = Array_Get(*rowVec, i);
+        Scalar row = Array_Get(*rowVec, i);
         if (row == rowA) {
             Array_Set(*rowVec, i, rowB);
             continue;
@@ -134,19 +134,19 @@ static MatrixVTable sparseMethods = {
     .SwapRows = SparseMatrix_SwapRows
 };
 
-Matrix SparseMatrix_New(uint64_t rows, uint64_t cols, float **vecs, size_t nz, size_t capacity)
+Matrix SparseMatrix_New(uint64_t rows, uint64_t cols, Scalar **vecs, size_t nz, size_t capacity)
 {
     // NOTE: maybe pull out this initialisation code into own function SparseMatrix__InitVecs()?
-    FloatArray rowArr = {0};
+    ValueArray rowArr = {0};
     Array_Reserve(rowArr, capacity);
-    FloatArray colArr = {0};
+    ValueArray colArr = {0};
     Array_Reserve(colArr, capacity);
-    FloatArray valArr = {0};
+    ValueArray valArr = {0};
     Array_Reserve(valArr, capacity);
 
-    float *rowVec = vecs[LA_SPARSE_ROW_VEC_INDEX];
-    float *colVec = vecs[LA_SPARSE_COL_VEC_INDEX];
-    float *valVec = vecs[LA_SPARSE_VAL_VEC_INDEX];
+    Scalar *rowVec = vecs[LA_SPARSE_ROW_VEC_INDEX];
+    Scalar *colVec = vecs[LA_SPARSE_COL_VEC_INDEX];
+    Scalar *valVec = vecs[LA_SPARSE_VAL_VEC_INDEX];
 
     for (size_t i = 0; i < nz; i++) {
         Array_Push(rowArr, rowVec[i]);
@@ -154,7 +154,7 @@ Matrix SparseMatrix_New(uint64_t rows, uint64_t cols, float **vecs, size_t nz, s
         Array_Push(valArr, valVec[i]);
     }
 
-    FloatArray *arrays = GC_Alloc(3 * sizeof(FloatArray));
+    ValueArray *arrays = GC_Alloc(3 * sizeof(ValueArray));
     arrays[LA_SPARSE_ROW_VEC_INDEX] = rowArr;
     arrays[LA_SPARSE_COL_VEC_INDEX] = colArr;
     arrays[LA_SPARSE_VAL_VEC_INDEX] = valArr;

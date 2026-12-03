@@ -7,26 +7,26 @@
 
 #include "matrix_storage/full_matrix.h"
 
-Matrix Matrix_New(size_t rows, size_t cols, float* cells) {
+Matrix Matrix_New(size_t rows, size_t cols, Scalar* cells) {
     Matrix new = FullMatrix_New(rows, cols, cells);
     Matrix_Mark(&new);
     return new;
 }
 
 Matrix Matrix_NewEmpty(size_t rows, size_t cols) {
-    size_t toAllocate = rows * cols * sizeof(float);
-    float *cells = GC_Alloc(toAllocate);
+    size_t toAllocate = rows * cols * sizeof(Scalar);
+    Scalar *cells = GC_Alloc(toAllocate);
     memset(cells, 0, toAllocate);
     return Matrix_New(rows, cols, cells);
 }
 
-void Matrix_DestroyFloatVec(Matrix *self) {
-    GC_Free(&self->cells.asFloatVec);
-    self->cells.asFloatVec = NULL;
+void Matrix_DestroyScalarVec(Matrix *self) {
+    GC_Free(&self->cells.asStatic);
+    self->cells.asStatic = NULL;
 }
 
 void Matrix_DestroyArray(Matrix *self) {
-    Array_Free(self->cells.asVec);
+    Array_Free(self->cells.asDynamic);
 }
 
 void Matrix_Destroy(Matrix *self) {
@@ -51,12 +51,12 @@ Matrix Matrix_Copy(Matrix *toCopy) {
     return copied;
 }
 
-void Matrix_MarkFloatVec(Matrix *self) {
-    GC_Mark(self->cells.asFloatVec);
+void Matrix_MarkScalarVec(Matrix *self) {
+    GC_Mark(self->cells.asStatic);
 }
 
 void Matrix_MarkArray(Matrix *self) {
-    GC_Mark(&self->cells.asVec.elements);    
+    GC_Mark(&self->cells.asDynamic.elements);    
 }
 
 void Matrix_Mark(Matrix *self) {
@@ -64,14 +64,14 @@ void Matrix_Mark(Matrix *self) {
     self->methods->Mark(self);
 }
 
-float Matrix_GetAtIndex(Matrix *self, size_t index) {
+Scalar Matrix_GetAtIndex(Matrix *self, size_t index) {
     panic_if(index < 0 || index >= self->rows * self->cols, "Attempted to index outside the bounds of the matrix.");
     panic_if(self->methods->GetAtIndex == NULL, "`Matrix_GetAtIndex()` not defined in matrix vtable!");
 
     return self->methods->GetAtIndex(self, index);
 }
 
-float Matrix_GetCell(Matrix *self, size_t row, size_t col) {
+Scalar Matrix_GetCell(Matrix *self, size_t row, size_t col) {
     panic_if(self->cells.asArrays == NULL, "Matrix has not been initialised!");
     panic_if(row < 0 || row >= self->rows, "Attempted to index row outside of matrix bounds");
     panic_if(col < 0 || col >= self->cols, "Attempted to index column outside of matrix bounds");
@@ -80,14 +80,14 @@ float Matrix_GetCell(Matrix *self, size_t row, size_t col) {
     return self->methods->GetCell(self, row, col);
 }
 
-void Matrix_SetIndex(Matrix *self, size_t index, float value) {
+void Matrix_SetIndex(Matrix *self, size_t index, Scalar value) {
     panic_if(index < 0 || index >= self->rows * self->cols, "Attempted to index outside the bounds of the matrix.");
     panic_if(self->methods->SetIndex == NULL, "`Matrix_SetIndex()` not defined in matrix vtable!");
 
     self->methods->SetIndex(self, index, value);
 }
 
-void Matrix_SetCell(Matrix *self, size_t row, size_t col, float value) {
+void Matrix_SetCell(Matrix *self, size_t row, size_t col, Scalar value) {
     panic_if(self->cells.asArrays == NULL, "Matrix has not been initialised!");
     panic_if(row < 0 || row >= self->rows, "Attempted to index row outside of matrix bounds");
     panic_if(col < 0 || col >= self->cols, "Attempted to index column outside of matrix bounds");
@@ -115,7 +115,7 @@ void Matrix_SetCol(Matrix *self, size_t col, Matrix values) {
 Matrix Matrix_GetRange(Matrix *self, Range rowRange, Range colRange) {
     size_t rows = RANGE_LEN(rowRange);
     size_t cols = RANGE_LEN(colRange);
-    float *elements = GC_Alloc(rows * cols * sizeof(float));
+    Scalar *elements = GC_Alloc(rows * cols * sizeof(Scalar));
 
     size_t index = 0;
     for (EACH_IN_RANGE(size_t, row, rowRange)) {
@@ -155,7 +155,7 @@ void Matrix_SwapRows(Matrix *self, size_t rowA, size_t rowB) {
     self->methods->SwapRows(self, rowA, rowB);
 }
 
-void Matrix_MultiplyRow(Matrix *self, size_t row, float multiplier) {
+void Matrix_MultiplyRow(Matrix *self, size_t row, Scalar multiplier) {
     panic_if(row < 0 || row >= self->rows, "Attempted to index row outside of matrix bounds.");
     
     for (size_t i = 0; i < self->cols; i++) {
@@ -167,7 +167,7 @@ void Matrix_MultiplyRow(Matrix *self, size_t row, float multiplier) {
     }
 }
 
-void Matrix_AddMultipleOfRow(Matrix *self, float multiplier, size_t rowA, size_t rowB) {
+void Matrix_AddMultipleOfRow(Matrix *self, Scalar multiplier, size_t rowA, size_t rowB) {
     panic_if(rowA < 0 || rowA >= self->rows, "Attempted to index row outside of matrix bounds.");
     panic_if(rowB < 0 || rowB >= self->rows, "Attempted to index row outside of matrix bounds.");
 
@@ -189,12 +189,12 @@ Matrix Matrix_Augment(Matrix *left, Matrix *right) {
 
     size_t rows = left->rows;
     size_t cols = left->cols + right->cols;
-    float *elements = GC_Alloc(rows * cols * sizeof(float));
+    Scalar *elements = GC_Alloc(rows * cols * sizeof(Scalar));
 
     size_t index = 0;
     for (size_t row = 0; row < rows; row++) {
         for (size_t col = 0; col < cols; col++) {
-            float cell;
+            Scalar cell;
             if (col < left->rows) {
                 cell = Matrix_GetCell(left, row, col);
             } else {

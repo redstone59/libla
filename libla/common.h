@@ -27,6 +27,11 @@
 
 #define LA_ABS(x) ((x) < 0 ? -(x) : (x))
 
+#ifndef LA_SCALAR_TYPE
+#   define LA_SCALAR_TYPE float
+#endif
+typedef LA_SCALAR_TYPE Scalar;
+
 #include "logging.h"
 
 #endif // LA_COMMON_H_

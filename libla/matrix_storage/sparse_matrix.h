@@ -16,6 +16,6 @@
  * @param nz The number of non-zero elements in the matrix.
  * @param capacity The number of elements that this matrix can hold before resizing. 
  */
-Matrix SparseMatrix_New(uint64_t rows, uint64_t cols, float **vecs, size_t nz, size_t capacity);
+Matrix SparseMatrix_New(uint64_t rows, uint64_t cols, Scalar **vecs, size_t nz, size_t capacity);
 
 #endif // LA_SPARSE_MATRIX_H_

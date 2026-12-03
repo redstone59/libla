@@ -8,7 +8,7 @@ Matrix Matrix_Add(Matrix a, Matrix b) {
     assert(a.rows == b.rows && a.cols == b.cols);
 
     int size = a.rows * a.cols;
-    float *elements = GC_Alloc(size * sizeof(float));
+    Scalar *elements = GC_Alloc(size * sizeof(Scalar));
     for (int i = 0; i < size; i++) {
         elements[i] = Matrix_GetAtIndex(&a, i) + Matrix_GetAtIndex(&b, i);
     }
@@ -22,9 +22,9 @@ Matrix Matrix_Sub(Matrix a, Matrix b) {
     return Matrix_Add(a, Matrix_MultiplyScalar(b, -1));
 }
 
-static float _Matrix_GetProductCell(Matrix a, Matrix b, int row, int col) {
+static Scalar _Matrix_GetProductCell(Matrix a, Matrix b, int row, int col) {
     int n = a.cols;
-    float out = 0;
+    Scalar out = 0;
 
     for (int i = 0; i < n; i++) {
         out += Matrix_GetCell(&a, row, i) * Matrix_GetCell(&b, i, col);
@@ -37,7 +37,7 @@ Matrix Matrix_Multiply(Matrix a, Matrix b) {
     assert(a.cols == b.rows);
 
     size_t numElements = a.rows * b.cols;
-    float *elements = GC_Alloc(numElements * sizeof(float));
+    Scalar *elements = GC_Alloc(numElements * sizeof(Scalar));
 
     // "schoolyard" method of multiplying matrices (O(n^3))
     for (int row = 0; row < a.rows; row++) {
@@ -52,17 +52,17 @@ Matrix Matrix_Multiply(Matrix a, Matrix b) {
     return product;
 }
 
-Matrix Matrix_AddScalar(Matrix a, float scalar) {
+Matrix Matrix_AddScalar(Matrix a, Scalar scalar) {
     return Matrix_Add(a, ScalarMatrix_New(a.rows, a.cols, &scalar));
 }
 
-Matrix Matrix_SubScalar(Matrix a, float scalar) {
+Matrix Matrix_SubScalar(Matrix a, Scalar scalar) {
     return Matrix_AddScalar(a, -1 * scalar);
 }
 
-Matrix Matrix_MultiplyScalar(Matrix a, float scalar) {
+Matrix Matrix_MultiplyScalar(Matrix a, Scalar scalar) {
     size_t numElements = a.rows * a.cols;
-    float* elements = GC_Alloc(numElements * sizeof(float));
+    Scalar* elements = GC_Alloc(numElements * sizeof(Scalar));
     
     // Only loop non-zero elements (if sparse storage)
     for (int i = 0; i < numElements; i++) {
@@ -79,7 +79,7 @@ Matrix Matrix_Inverse(Matrix self) {
     not_implemented;
 }
 
-float Matrix_Det(Matrix self) {
+Scalar Matrix_Det(Matrix self) {
     // NOTE: for large matrices use LU decomposition
     //      A = LU
     // det(A) = det(LU)
@@ -91,7 +91,7 @@ float Matrix_Det(Matrix self) {
 
 Matrix Matrix_Transpose(Matrix a) {
     size_t numElements = a.rows * a.cols;
-    float* elements = GC_Alloc(numElements * sizeof(float));
+    Scalar* elements = GC_Alloc(numElements * sizeof(Scalar));
     Matrix transposed = Matrix_New(a.cols, a.rows, elements);
 
     for (uint64_t row = 0; row < a.rows; row++) {

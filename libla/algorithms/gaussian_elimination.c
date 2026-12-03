@@ -9,10 +9,10 @@ void GaussianElimination(Matrix *a) {
 
     while (pivotRow < a->rows - 1 && pivotCol < a->cols) {
         size_t largestPivotRow = 0;
-        float largestPivot = 0;
+        Scalar largestPivot = 0;
 
         for (size_t i = pivotRow; i < a->rows; i++) {
-            float value = Matrix_GetCell(a, i, pivotCol);
+            Scalar value = Matrix_GetCell(a, i, pivotCol);
             value = LA_ABS(value);
 
             if (value > largestPivot) {
@@ -28,7 +28,7 @@ void GaussianElimination(Matrix *a) {
 
         Matrix_SwapRows(a, pivotRow, largestPivotRow);
         for (size_t i = pivotRow + 1; i < a->rows; i++) {
-            float multiplier = -Matrix_GetCell(a, i, pivotCol) / Matrix_GetCell(a, pivotRow, pivotCol);
+            Scalar multiplier = -Matrix_GetCell(a, i, pivotCol) / Matrix_GetCell(a, pivotRow, pivotCol);
             Matrix_AddMultipleOfRow(a, multiplier, pivotRow, i);
         }
 
