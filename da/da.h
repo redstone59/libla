@@ -19,6 +19,10 @@
 #   define DA_ASSERT assert
 #endif
 
+#ifndef DA_MINIMUM_CAPACITY
+#   define DA_MINIMUM_CAPACITY 64
+#endif
+
 /*
 // Consider adding the below macro
 #define array(type, name) struct name { \
@@ -49,34 +53,42 @@
 #define Array_Set(arr, index, value) Array_At(arr, index) = value
 
 #define Array_Push(arr, value) do {              \
-    DA_ASSERT((arr).capacity > 0);               \
     if ((arr).count + 1 > (arr).capacity) {      \
-        Array_Reserve(arr, (arr).capacity << 1); \
+        Array_Reserve(                           \
+            arr,                                 \
+            (arr).capacity == 0                  \
+                ? DA_MINIMUM_CAPACITY            \
+                : (arr).capacity << 1            \
+        );                                       \
     }                                            \
     (arr).elements[(arr).count++] = value;       \
 } while (0)
 
-#define Array_Insert(arr, index, value) do {               \
-    DA_ASSERT((arr).capacity > 0);                         \
-    if ((arr).count + 1 > (arr).capacity) {                \
-        Array_Reserve(arr, (arr).capacity << 1);           \
-    }                                                      \
-    memmove(                                               \
-        &(arr).elements[index + 1],                        \
-        &(arr).elements[index],                            \
-        ((arr).count - index) * sizeof((arr).elements[0])  \
-    );                                                     \
-    (arr).elements[index] = value;                         \
-    (arr).count++;                                         \
+#define Array_Insert(arr, index, value) do {             \
+    if ((arr).count + 1 > (arr).capacity) {              \
+        Array_Reserve(                                   \
+            arr,                                         \
+            (arr).capacity == 0                          \
+                ? DA_MINIMUM_CAPACITY                    \
+                : (arr).capacity << 1                    \
+        );                                               \
+    }                                                    \
+    memmove(                                             \
+        &(arr).elements[index + 1],                      \
+        &(arr).elements[index],                          \
+        ((arr).count - index) * sizeof(*(arr).elements)  \
+    );                                                   \
+    (arr).elements[index] = value;                       \
+    (arr).count++;                                       \
 } while (0)
 
-#define Array_RemoveAt(arr, index) do {                    \
-    memmove(                                               \
-        &(arr).elements[index],                            \
-        &(arr).elements[index + 1],                        \
-        ((arr).count - index) * sizeof((arr).elements[0])  \
-    );                                                     \
-    (arr).count--;                                         \
+#define Array_RemoveAt(arr, index) do {                  \
+    memmove(                                             \
+        &(arr).elements[index],                          \
+        &(arr).elements[index + 1],                      \
+        ((arr).count - index) * sizeof(*(arr).elements)  \
+    );                                                   \
+    (arr).count--;                                       \
 } while (0)
 
 #define Array_Remove(arr, element) do {        \
