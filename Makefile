@@ -22,8 +22,8 @@ clean:
 main: main.c
 	@echo Building main...
 	@make static
-	${CC} ${CFLAGS} -o $@ $< -l:${OBJECT_NAME}.a -L./bin
-	@mv main ./bin
+	${CC} ${CFLAGS} -o $@ $< -l:${OBJECT_NAME}.a -L./build
+	@mv main ./build
 
 # TODO: do some %.o: %.c shit to only compile the changed shit
 # See:
