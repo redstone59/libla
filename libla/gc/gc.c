@@ -56,6 +56,7 @@ void GC_Destroy() {
     Libla_Log(LA_LOGLEVEL_DEBUG, "Garbage collector destroyed! Freed %zu objects. (%zu bytes)", allocs.count, totalAllocatedBytes);
     Array_Free(allocs);
     initialised = false;
+    totalAllocatedBytes = 0;
 }
 
 void *GC_Alloc(size_t size) {
@@ -139,7 +140,7 @@ void GC_Sweep() {
 
         freedObjects++;
         Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
-        //totalAllocatedBytes -= header->bytesAllocated;
+        totalAllocatedBytes -= header->bytesAllocated;
         LA_FREE(header);
         Array_RemoveAt(allocs, i);
     }

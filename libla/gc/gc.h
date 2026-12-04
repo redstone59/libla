@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 #define GC_SWEEP_MINIMUM_ALLOCS 1024
-#define GC_SWEEP_MINIMUM_SIZE_BYTES 16384
+#define GC_SWEEP_MINIMUM_SIZE_BYTES (1 << 25) // 32 MiB
 
 void GC_Init(size_t capacity);
 void GC_Destroy();

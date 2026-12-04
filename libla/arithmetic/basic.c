@@ -10,6 +10,9 @@
 Matrix Matrix_Add(Matrix a, Matrix b) {
     assert(a.rows == b.rows && a.cols == b.cols);
 
+    Matrix_Mark(&a);
+    Matrix_Mark(&b);
+
     int size = a.rows * a.cols;
     Scalar *elements = GC_Alloc(size * sizeof(Scalar));
     for (int i = 0; i < size; i++) {
@@ -38,6 +41,9 @@ static Scalar _Matrix_GetProductCell(Matrix a, Matrix b, int row, int col) {
 
 Matrix Matrix_Multiply(Matrix a, Matrix b) {
     assert(a.cols == b.rows);
+
+    Matrix_Mark(&a);
+    Matrix_Mark(&b);
 
     size_t numElements = a.rows * b.cols;
     Scalar *elements = GC_Alloc(numElements * sizeof(Scalar));
