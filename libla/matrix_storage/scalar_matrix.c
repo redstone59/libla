@@ -32,11 +32,12 @@ static MatrixVTable scalarMethods = (MatrixVTable) {
     .SwapRows = ScalarMatrix_SwapRows
 };
 
-Matrix ScalarMatrix_New(size_t rows, size_t cols, Scalar *value) {
+Matrix ScalarMatrix_New(size_t rows, size_t cols, Scalar *value, bool onHeap) {
     return (Matrix) {
         .rows = rows,
         .cols = cols,
         .count = 1,
+        .isOnHeap = onHeap,
         .kind = LA_MATKIND_SCALAR,
         .cells.asStatic = value,
 

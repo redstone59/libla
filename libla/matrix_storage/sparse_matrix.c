@@ -164,6 +164,7 @@ Matrix SparseMatrix_New(size_t rows, size_t cols, Scalar **vecs, size_t nz, size
         .cols = cols,
         
         .count = nz,
+        .isOnHeap = true,
 
         .kind = LA_MATKIND_SPARSE,
         .cells.asArrays = arrays,

@@ -56,7 +56,7 @@ Matrix Matrix_Multiply(Matrix a, Matrix b) {
 }
 
 Matrix Matrix_AddScalar(Matrix a, Scalar scalar) {
-    return Matrix_Add(a, ScalarMatrix_New(a.rows, a.cols, &scalar));
+    return Matrix_Add(a, ScalarMatrix_New(a.rows, a.cols, &scalar, false));
 }
 
 Matrix Matrix_SubScalar(Matrix a, Scalar scalar) {

@@ -10,48 +10,25 @@
 #define DA_FREE LA_FREE
 #include "da/da.h"
 
-typedef enum GCFlagPositions {
+typedef enum GC_FlagPositions {
     GC_MARK = 1 << 0,
     GC_UNDESTROYABLE = 1 << 1 
-} GCFlagPositions;
+} GC_FlagPositions;
 
-typedef uint8_t GCFlags;
+typedef uint8_t GC_Flags;
 
-typedef struct GCAllocation {
-    void *ptr;
-    GCFlags flags;
-} GCAllocation;
+typedef struct GC_Header {
+    GC_Flags flags;
+} GC_Header;
 
 typedef struct AllocationArray {
-    GCAllocation *elements;
+    void **elements;
     size_t count;
     size_t capacity;
 }  AllocationArray;
 
 static AllocationArray allocs;
 static bool initialised = false;
-
-static void AllocationArray_Remove(GCAllocation alloc) {
-    for (size_t i = 0; i < allocs.count; i++) {
-        if (Array_Get(allocs, i).ptr != alloc.ptr) {
-            continue;
-        }
-
-        Array_RemoveAt(allocs, i);
-        break;
-    }
-}
-
-static GCAllocation *AllocationArray_GetFromPointer(void *ptr) {
-    for (size_t i = 0; i < allocs.count; i++) {
-        GCAllocation *alloc = &Array_Get(allocs, i);
-        if (alloc->ptr == ptr) {
-            return alloc;
-        }
-    }
-    
-    return NULL;
-}
 
 void GC_Init(size_t capacity) {
     allocs = (AllocationArray){0};
@@ -63,9 +40,9 @@ void GC_Init(size_t capacity) {
 void GC_Destroy() {
     Libla_Log(LA_LOGLEVEL_DEBUG, "Destroying garbage collector...");
     for (size_t i = 0; i < allocs.count; i++) {
-        GCAllocation alloc = Array_Get(allocs, i);
-        LA_FREE(alloc.ptr);
-        alloc.ptr = NULL;
+        void *alloc = Array_Get(allocs, i);
+        GC_Header *header = alloc - sizeof(GC_Header);
+        LA_FREE(header);
     }
 
     Libla_Log(LA_LOGLEVEL_DEBUG, "Garbage collector destroyed! Freed %zu objects.", allocs.count);
@@ -74,80 +51,68 @@ void GC_Destroy() {
 }
 
 void *GC_Alloc(size_t size) {
-    GCAllocation new = {
-        .ptr = LA_ALLOC(size),
-        .flags = 0,
-    };
+    GC_Header *header = LA_ALLOC(sizeof(GC_Header) + size);
+    memset(header, 0, sizeof(GC_Header));
+    void *new = header + sizeof(GC_Header);
 
     Array_Push(allocs, new);
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocated %zu bytes at %p", size, new.ptr);
+    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocated %zu bytes at %p", size, new);
 
-    return new.ptr;
+    return new;
 }
 
 void GC_Free(void *ptr) {
-    GCAllocation* alloc = AllocationArray_GetFromPointer(ptr);
-    if (alloc == NULL) {
-        Libla_Log(LA_LOGLEVEL_ERR, "Failed to get allocation %p (%p)", ptr, alloc);
+    if (ptr == NULL) {
         return;
     }
 
-    LA_FREE(ptr);
-    AllocationArray_Remove(*alloc);
+    LA_FREE(ptr - sizeof(GC_Header));
+    Array_Remove(allocs, ptr);
 }
 
 void *GC_Realloc(void *ptr, size_t size) {
-    GCAllocation* alloc = AllocationArray_GetFromPointer(ptr);
-    if (alloc == NULL) {
-        Libla_Log(LA_LOGLEVEL_ERR, "Failed to get allocation %p (%p)", ptr, alloc);
-        return NULL;
-    }
+    GC_Header *header = LA_REALLOC(ptr, sizeof(GC_Header) + size);
+    void *reallocated = header + sizeof(GC_Header);
 
-    return LA_REALLOC(alloc->ptr, size);
+    return reallocated;
 }
 
 void GC_Mark(void *ptr) {
-    GCAllocation* alloc = AllocationArray_GetFromPointer(ptr);
-    if (alloc == NULL) {
-        Libla_Log(LA_LOGLEVEL_ERR, "Failed to get allocation %p (%p)", ptr, alloc);
-        return;
-    }
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p marked", alloc->ptr);
+    GC_Header *header = (GC_Header*)(ptr - sizeof(GC_Header));
+    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p marked", ptr);
 
-    alloc->flags |= GC_MARK;
+    header->flags |= GC_MARK;
 }
 
 void GC_MakePermanent(void *ptr) {
-    GCAllocation* alloc = AllocationArray_GetFromPointer(ptr);
-    if (alloc == NULL) {
-        return;
-    }
+    GC_Header *header = (GC_Header*)(ptr - sizeof(GC_Header));
 
-    alloc->flags |= GC_UNDESTROYABLE;
+    header->flags |= GC_UNDESTROYABLE;
     // If it's undestroyable, then its useless to check them on sweep.
-    AllocationArray_Remove(*alloc);
+    Array_Remove(allocs, ptr);
 }
 
 void GC_Sweep() {
     Libla_Log(LA_LOGLEVEL_DEBUG, "Beginning garbage collector sweep...");
     size_t freedObjects = 0;
     for (size_t i = 0; i < allocs.count; i++) {
-        GCAllocation alloc = Array_Get(allocs, i);
+        void *alloc = Array_Get(allocs, i);
+        GC_Header *header = (GC_Header*)(alloc - sizeof(GC_Header));
 
-        if ((alloc.flags & GC_UNDESTROYABLE) != 0) {
+        if ((header->flags & GC_UNDESTROYABLE) != 0) {
             // Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p kept (indestructible)", alloc.ptr);
             continue;
         }
 
-        if ((alloc.flags & GC_MARK) != 0) {
-            alloc.flags &= ~GC_MARK;
+        if ((header->flags & GC_MARK) != 0) {
+            header->flags &= ~GC_MARK;
             // Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p kept (marked) %d", alloc.ptr, alloc.flags & GC_MARK);
             continue;
         }
 
         freedObjects++;
-        Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc.ptr);
-        LA_FREE(alloc.ptr);
+        Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
+        LA_FREE(header);
         Array_RemoveAt(allocs, i);
     }
     Libla_Log(LA_LOGLEVEL_DEBUG, "Freed %zu objects on sweep", freedObjects);

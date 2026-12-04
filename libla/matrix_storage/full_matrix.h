@@ -3,6 +3,6 @@
 
 #include "libla/matrix.h"
 
-Matrix FullMatrix_New(size_t rows, size_t cols, Scalar* cells);
+Matrix FullMatrix_New(size_t rows, size_t cols, Scalar* cells, bool onHeap);
 
 #endif // LA_FULLMATRIX_H_

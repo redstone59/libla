@@ -45,12 +45,13 @@ static MatrixVTable fullMethods = (MatrixVTable) {
     .SwapRows = FullMatrix_SwapRows,
 };
 
-Matrix FullMatrix_New(size_t rows, size_t cols, Scalar *cells)
+Matrix FullMatrix_New(size_t rows, size_t cols, Scalar *cells, bool onHeap)
 {
     return (Matrix){
         .rows = rows,
         .cols = cols,
         .count = rows * cols,
+        .isOnHeap = onHeap,
         .kind = LA_MATKIND_FULL,
         .cells.asStatic = cells,
 

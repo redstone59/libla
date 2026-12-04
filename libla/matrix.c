@@ -8,7 +8,11 @@
 #include "matrix_storage/full_matrix.h"
 
 Matrix Matrix_New(size_t rows, size_t cols, Scalar* cells) {
-    Matrix new = FullMatrix_New(rows, cols, cells);
+    size_t size = rows * cols * sizeof(Scalar);
+    Scalar *cellsOnHeap = GC_Alloc(size);
+    memcpy(cellsOnHeap, cells, size);
+
+    Matrix new = FullMatrix_New(rows, cols, cellsOnHeap, true);
     Matrix_Mark(&new);
     return new;
 }
@@ -56,6 +60,9 @@ void Matrix_DestroyArray(Matrix *self) {
 
 void Matrix_Destroy(Matrix *self) {
     panic_if(self->methods->Destroy == NULL, "`Matrix_Destroy()` not defined in matrix vtable!");
+    if (!self->isOnHeap) {
+        return;
+    }
     self->methods->Destroy(self);
 }
 

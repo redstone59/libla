@@ -1,6 +1,7 @@
 #ifndef LA_MATRIX_H_
 #define LA_MATRIX_H_
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "libla/array/arrays.h"
@@ -38,6 +39,7 @@ struct Matrix {
     size_t cols;
 
     size_t count;
+    bool isOnHeap;
 
     MatrixKind kind;
 
