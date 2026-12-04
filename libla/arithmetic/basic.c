@@ -1,11 +1,11 @@
-#include "arithmetic.h"
+#include "basic.h"
 
-#include "common.h"
-#include "gc/gc.h"
-#include "matrix_storage/scalar_matrix.h"
+#include "libla/common.h"
+#include "libla/gc/gc.h"
+#include "libla/matrix_storage/scalar_matrix.h"
 
-#include "algorithms/algorithms.h"
-#include "algorithms/decompositions/lu.h"
+#include "libla/algorithms/algorithms.h"
+#include "libla/algorithms/decompositions/lu.h"
 
 Matrix Matrix_Add(Matrix a, Matrix b) {
     assert(a.rows == b.rows && a.cols == b.cols);
