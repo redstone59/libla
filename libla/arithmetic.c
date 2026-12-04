@@ -3,6 +3,8 @@
 #include "common.h"
 #include "gc/gc.h"
 #include "matrix_storage/scalar_matrix.h"
+
+#include "algorithms/algorithms.h"
 #include "algorithms/decompositions/lu.h"
 
 Matrix Matrix_Add(Matrix a, Matrix b) {
@@ -75,9 +77,23 @@ Matrix Matrix_MultiplyScalar(Matrix a, Scalar scalar) {
 }
 
 Matrix Matrix_Inverse(Matrix self) {
-    // NOTE: augment with identity matrix,
-    //       produce reduced row-echelon form
-    not_implemented;
+    panic_if(self.rows != self.cols, "Attempted to get the inverse of a non-square matrix!");
+
+    // TODO: check determinant = 0
+
+    Matrix eye = Matrix_Identity(self.rows);
+    Matrix augmented = Matrix_Augment(self, eye);
+    GaussJordanElimination(&augmented);
+    Matrix inverse = Matrix_GetRange(
+        &augmented, 
+        RANGE_EXCLUSIVE(0, self.rows),
+        RANGE_EXCLUSIVE(self.cols, self.cols * 2)
+    );
+
+    Matrix_Destroy(&eye);
+    Matrix_Destroy(&augmented);
+
+    return inverse;
 }
 
 Scalar Matrix_Det(Matrix self) {
@@ -98,6 +114,9 @@ Scalar Matrix_Det(Matrix self) {
         det *= Matrix_GetCell(&L, i, i) * Matrix_GetCell(&U, i, i);
         if (det == 0) break;
     }
+
+    Matrix_Destroy(&L);
+    Matrix_Destroy(&U);
 
     return det;
 }

@@ -21,7 +21,7 @@
 - **Matrix operations**
     - [x] Basic matrix-matrix arithmetic
     - [x] Basic matrix-scalar arithmetic
-    - [ ] Determinants and inverses
+    - [x] Determinants and inverses
     - [x] Elementary row operations
     - [ ] Check matrix properties
         - [ ] Cache matrix properties for speed
