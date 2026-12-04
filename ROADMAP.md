@@ -28,10 +28,10 @@
     - [x] Get/Set row/column of matrix
         - [x] Get/Set arbitrary range of cells
     - [ ] Norms
-        - [ ] 1-norm (maximum absolute column sum)
+        - [x] 1-norm (maximum absolute column sum)
         - [ ] 2-norm (largest singular value)
-        - [ ] infinity-norm (maximum absolute row sum)
-        - [ ] Frobenius norm
+        - [x] infinity-norm (maximum absolute row sum)
+        - [x] Frobenius norm
     - [x] Matrix augmentation
 
 - **Algorithms**
