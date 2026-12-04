@@ -36,3 +36,28 @@ void GaussianElimination(Matrix *a) {
         pivotCol++;
     }
 }
+
+void GaussJordanElimination(Matrix *a) {
+    GaussianElimination(a);
+    size_t pivotRow = 0;
+    size_t pivotCol = 0;
+    while (pivotRow < a->rows && pivotCol < a->cols) {
+        Scalar pivotCell = Matrix_GetCell(a, pivotRow, pivotCol);
+        if (pivotCell == 0) {
+            pivotCol++;
+            continue;
+        }
+
+        Scalar multiplier = 1 / pivotCell;
+        Matrix_MultiplyRow(a, pivotRow, multiplier);
+
+        // Zero the cells in the rows above the leading one.
+        for (size_t rowAbove = 0; rowAbove < pivotRow; rowAbove++) {
+            Scalar cellAbove = Matrix_GetCell(a, rowAbove, pivotCol);
+            Matrix_AddMultipleOfRow(a, -cellAbove, pivotRow, rowAbove);
+        }
+
+        pivotRow++;
+        pivotCol++;
+    }
+}
