@@ -32,6 +32,11 @@ static AllocationArray allocs;
 static bool initialised = false;
 static size_t totalAllocatedBytes = 0;
 
+static bool GC_CanSweep() {
+    return allocs.count >= GC_SWEEP_MINIMUM_ALLOCS &&
+           totalAllocatedBytes >= GC_SWEEP_MINIMUM_SIZE_BYTES;
+}
+
 void GC_Init(size_t capacity) {
     allocs = (AllocationArray){0};
     Array_Reserve(allocs, capacity);
@@ -56,8 +61,11 @@ void GC_Destroy() {
 void *GC_Alloc(size_t size) {
     GC_Header *header = LA_ALLOC(sizeof(GC_Header) + size);
     memset(header, 0, sizeof(GC_Header));
-    //header->bytesAllocated = size;
+    header->bytesAllocated = size;
+    header->flags = GC_MARK;
     totalAllocatedBytes += size;
+    
+    GC_Check();
 
     void *new = (void*)(header + 1);
     Array_Push(allocs, new);
@@ -72,8 +80,7 @@ void GC_Free(void *ptr) {
     }
 
     GC_Header *header = (GC_Header*)ptr - 1;
-    //totalAllocatedBytes -= header->bytesAllocated;
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Attempting to free allocation %p (%p)", ptr, header);
+    totalAllocatedBytes -= header->bytesAllocated;
     LA_FREE(header);
     Libla_Log(LA_LOGLEVEL_VERBOSE, "Freed allocation %p", ptr);
     Array_Remove(allocs, ptr);
@@ -82,8 +89,8 @@ void GC_Free(void *ptr) {
 void *GC_Realloc(void *ptr, size_t size) {
     GC_Header *header = (GC_Header*)ptr - 1;
     header = LA_REALLOC(ptr, sizeof(GC_Header) + size);
-    //totalAllocatedBytes += size - header->bytesAllocated;
-    //header->bytesAllocated = size;
+    totalAllocatedBytes += size - header->bytesAllocated;
+    header->bytesAllocated = size;
 
     void *reallocated = (void*)(header + 1);
     return reallocated;
@@ -102,6 +109,13 @@ void GC_MakePermanent(void *ptr) {
     header->flags |= GC_UNDESTROYABLE;
     // If it's undestroyable, then its useless to check them on sweep.
     Array_Remove(allocs, ptr);
+}
+
+void GC_Check() {
+    if (GC_CanSweep()) {
+        Libla_Log(LA_LOGLEVEL_DEBUG, "Minimum sweep requirements met! Doing sweep now!");
+        GC_Sweep();
+    }
 }
 
 void GC_Sweep() {
