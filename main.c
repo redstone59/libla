@@ -39,6 +39,8 @@ int main(int argc, char** argv) {
     Matrix check = Matrix_Multiply(A, x);
     printf("A * x =\n");
     Matrix_Print(&check, "%.0f");
+
+    printf("det(A) = %f\n", Matrix_Det(A));
     
     GC_Destroy();
     return 0;
