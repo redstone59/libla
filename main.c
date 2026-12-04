@@ -20,7 +20,6 @@ int main(int argc, char** argv) {
         1,
         5
     });
-    Matrix_Print(&A, "%.0f");
 
     Matrix Ab = Matrix_Augment(A, b);
     printf("[A|b] =\n");

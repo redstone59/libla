@@ -27,12 +27,12 @@ int main(int argc, char** argv) {
         5
     });
 
-    Matrix Ab = Matrix_Augment(&A, &b);
+    Matrix Ab = Matrix_Augment(A, b);
     printf("[A|b] =\n");
     Matrix_Print(&Ab, "%.0f");
     
     // Perform Gaussian elimination and backward substitution to solve.
-    Matrix Uz = Matrix_Copy(&Ab);
+    Matrix Uz = Matrix_Copy(Ab);
     GaussianElimination(&Uz);
     printf("[U|z] =\n");
     Matrix_Print(&Uz, "%.0f");
@@ -123,7 +123,7 @@ This is the same as `main` but with `gdb` and `-fsanitize=address`.
 ## Building as a shared library
 
 ```console
-$ make so
+$ make shared
 ```
 
 > [!IMPORTANT]
@@ -131,4 +131,4 @@ $ make so
 
 ---
 
-*Last modified: 3/12/26*
+*Last modified: 4/12/26*
