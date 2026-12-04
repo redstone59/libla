@@ -3,6 +3,7 @@
 #include "common.h"
 #include "gc/gc.h"
 #include "matrix_storage/scalar_matrix.h"
+#include "algorithms/decompositions/lu.h"
 
 Matrix Matrix_Add(Matrix a, Matrix b) {
     assert(a.rows == b.rows && a.cols == b.cols);
@@ -80,13 +81,25 @@ Matrix Matrix_Inverse(Matrix self) {
 }
 
 Scalar Matrix_Det(Matrix self) {
+    panic_if(self.rows != self.cols, "Attempted to get the determinant of a non-square matrix!");
+    // TODO: use simpler methods on 2x2 and 3x3 matrices
+
     // NOTE: for large matrices use LU decomposition
     //      A = LU
     // det(A) = det(LU)
     // det(A) = det(L)det(U)
     //
     // Since L and U are triangular, determinant is product of diagonal entries.
-    not_implemented;
+    Matrix L, U;
+    Decompose_LU(self, &L, &U);
+
+    Scalar det = 1;
+    for (size_t i = 0; i < self.rows; i++) {
+        det *= Matrix_GetCell(&L, i, i) * Matrix_GetCell(&U, i, i);
+        if (det == 0) break;
+    }
+
+    return det;
 }
 
 Matrix Matrix_Transpose(Matrix a) {

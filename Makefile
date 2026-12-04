@@ -4,7 +4,7 @@ CFLAGS=-Wall -std=c99 -I.
 # seems like it's only needed for `make debug` but not `make main`.
 
 GC_FILES=./libla/gc/gc.c
-ALGORITHM_FILES=./libla/algorithms/gaussian_elimination.c
+ALGORITHM_FILES=./libla/algorithms/gaussian_elimination.c ./libla/algorithms/decompositions/lu.c
 SOLVER_FILES=./libla/algorithms/solvers/substitutions.c
 MATRIX_STORAGE_FILES=./libla/matrix_storage/full_matrix.c ./libla/matrix_storage/scalar_matrix.c ./libla/matrix_storage/sparse_matrix.c
 FILES=./libla/matrix.c ./libla/arithmetic.c ./libla/logging.c ${MATRIX_STORAGE_FILES} ${DA_FILES} ${ALGORITHM_FILES} ${SOLVER_FILES} ${GC_FILES}
