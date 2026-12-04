@@ -80,6 +80,15 @@ Matrix Matrix_NewEmpty(size_t rows, size_t cols);
  */
 Matrix Matrix_Copy(Matrix toCopy);
 
+/**
+ * Creates the `n`x`n` identity matrix.
+ * 
+ * @param n The width and height of the identity matrix
+ * 
+ * @returns An identity matrix of size `n`x`n`.
+ */
+Matrix Matrix_Identity(size_t n);
+
 void Matrix_DestroyScalarVec(Matrix *self);
 void Matrix_DestroyArray(Matrix *self);
 

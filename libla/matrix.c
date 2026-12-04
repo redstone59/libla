@@ -20,20 +20,6 @@ Matrix Matrix_NewEmpty(size_t rows, size_t cols) {
     return Matrix_New(rows, cols, cells);
 }
 
-void Matrix_DestroyScalarVec(Matrix *self) {
-    GC_Free(&self->cells.asStatic);
-    self->cells.asStatic = NULL;
-}
-
-void Matrix_DestroyArray(Matrix *self) {
-    Array_Free(self->cells.asDynamic);
-}
-
-void Matrix_Destroy(Matrix *self) {
-    panic_if(self->methods->Destroy == NULL, "`Matrix_Destroy()` not defined in matrix vtable!");
-    self->methods->Destroy(self);
-}
-
 // TODO: make speedier using `memcpy` or something else other than this double for loop
 Matrix Matrix_Copy(Matrix toCopy) {
     Matrix copied = Matrix_NewEmpty(toCopy.rows, toCopy.cols);
@@ -49,6 +35,28 @@ Matrix Matrix_Copy(Matrix toCopy) {
     }
 
     return copied;
+}
+
+Matrix Matrix_Identity(size_t n) {
+    Matrix out = Matrix_NewEmpty(n, n);
+    for (size_t i = 0; i < n; i++) {
+        Matrix_SetCell(&out, i, i, 1);
+    }
+    return out;
+}
+
+void Matrix_DestroyScalarVec(Matrix *self) {
+    GC_Free(&self->cells.asStatic);
+    self->cells.asStatic = NULL;
+}
+
+void Matrix_DestroyArray(Matrix *self) {
+    Array_Free(self->cells.asDynamic);
+}
+
+void Matrix_Destroy(Matrix *self) {
+    panic_if(self->methods->Destroy == NULL, "`Matrix_Destroy()` not defined in matrix vtable!");
+    self->methods->Destroy(self);
 }
 
 void Matrix_MarkScalarVec(Matrix *self) {
