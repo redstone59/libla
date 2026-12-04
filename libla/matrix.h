@@ -76,7 +76,7 @@ Matrix Matrix_NewEmpty(size_t rows, size_t cols);
  * 
  * @param toCopy The matrix to copy.
  * 
- * @returns The matrix, copied.
+ * @returns The matrix, copied. This matrix is allocated on the heap.
  */
 Matrix Matrix_Copy(Matrix toCopy);
 
@@ -85,7 +85,7 @@ Matrix Matrix_Copy(Matrix toCopy);
  * 
  * @param n The width and height of the identity matrix
  * 
- * @returns An identity matrix of size `n`x`n`.
+ * @returns An identity matrix of size `n`x`n`. This matrix is allocated on the heap.
  */
 Matrix Matrix_Identity(size_t n);
 
@@ -97,7 +97,7 @@ void Matrix_DestroyArray(Matrix *self);
  * 
  * @param self A pointer to the matrix to free.
  */
-void Matrix_Destroy(Matrix *self); // TODO: properly implement
+void Matrix_Destroy(Matrix *self);
 
 void Matrix_MarkScalarVec(Matrix *self);
 void Matrix_MarkArray(Matrix *self);
