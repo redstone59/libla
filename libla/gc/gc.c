@@ -18,6 +18,7 @@ typedef enum GC_FlagPositions {
 typedef uint8_t GC_Flags;
 
 typedef struct GC_Header {
+    size_t bytesAllocated;
     GC_Flags flags;
 } GC_Header;
 
@@ -29,11 +30,13 @@ typedef struct AllocationArray {
 
 static AllocationArray allocs;
 static bool initialised = false;
+static size_t totalAllocatedBytes = 0;
 
 void GC_Init(size_t capacity) {
     allocs = (AllocationArray){0};
     Array_Reserve(allocs, capacity);
     initialised = true;
+    totalAllocatedBytes = 0;
     Libla_Log(LA_LOGLEVEL_DEBUG, "Initialised garbage collector!");
 }
 
@@ -41,11 +44,11 @@ void GC_Destroy() {
     Libla_Log(LA_LOGLEVEL_DEBUG, "Destroying garbage collector...");
     for (size_t i = 0; i < allocs.count; i++) {
         void *alloc = Array_Get(allocs, i);
-        GC_Header *header = alloc - sizeof(GC_Header);
+        GC_Header *header = (GC_Header*)alloc - 1;
         LA_FREE(header);
     }
 
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Garbage collector destroyed! Freed %zu objects.", allocs.count);
+    Libla_Log(LA_LOGLEVEL_DEBUG, "Garbage collector destroyed! Freed %zu objects. (%zu bytes)", allocs.count, totalAllocatedBytes);
     Array_Free(allocs);
     initialised = false;
 }
@@ -53,8 +56,10 @@ void GC_Destroy() {
 void *GC_Alloc(size_t size) {
     GC_Header *header = LA_ALLOC(sizeof(GC_Header) + size);
     memset(header, 0, sizeof(GC_Header));
-    void *new = header + sizeof(GC_Header);
+    //header->bytesAllocated = size;
+    totalAllocatedBytes += size;
 
+    void *new = (void*)(header + 1);
     Array_Push(allocs, new);
     Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocated %zu bytes at %p", size, new);
 
@@ -66,26 +71,33 @@ void GC_Free(void *ptr) {
         return;
     }
 
-    LA_FREE(ptr - sizeof(GC_Header));
+    GC_Header *header = (GC_Header*)ptr - 1;
+    //totalAllocatedBytes -= header->bytesAllocated;
+    Libla_Log(LA_LOGLEVEL_VERBOSE, "Attempting to free allocation %p (%p)", ptr, header);
+    LA_FREE(header);
+    Libla_Log(LA_LOGLEVEL_VERBOSE, "Freed allocation %p", ptr);
     Array_Remove(allocs, ptr);
 }
 
 void *GC_Realloc(void *ptr, size_t size) {
-    GC_Header *header = LA_REALLOC(ptr, sizeof(GC_Header) + size);
-    void *reallocated = header + sizeof(GC_Header);
+    GC_Header *header = (GC_Header*)ptr - 1;
+    header = LA_REALLOC(ptr, sizeof(GC_Header) + size);
+    //totalAllocatedBytes += size - header->bytesAllocated;
+    //header->bytesAllocated = size;
 
+    void *reallocated = (void*)(header + 1);
     return reallocated;
 }
 
 void GC_Mark(void *ptr) {
-    GC_Header *header = (GC_Header*)(ptr - sizeof(GC_Header));
+    GC_Header *header = (GC_Header*)ptr - 1;
     Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p marked", ptr);
 
     header->flags |= GC_MARK;
 }
 
 void GC_MakePermanent(void *ptr) {
-    GC_Header *header = (GC_Header*)(ptr - sizeof(GC_Header));
+    GC_Header *header = (GC_Header*)ptr - 1;
 
     header->flags |= GC_UNDESTROYABLE;
     // If it's undestroyable, then its useless to check them on sweep.
@@ -94,10 +106,11 @@ void GC_MakePermanent(void *ptr) {
 
 void GC_Sweep() {
     Libla_Log(LA_LOGLEVEL_DEBUG, "Beginning garbage collector sweep...");
+    Libla_Log(LA_LOGLEVEL_DEBUG, "Currently %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
     size_t freedObjects = 0;
     for (size_t i = 0; i < allocs.count; i++) {
         void *alloc = Array_Get(allocs, i);
-        GC_Header *header = (GC_Header*)(alloc - sizeof(GC_Header));
+        GC_Header *header = (GC_Header*)alloc - 1;
 
         if ((header->flags & GC_UNDESTROYABLE) != 0) {
             // Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p kept (indestructible)", alloc.ptr);
@@ -112,8 +125,10 @@ void GC_Sweep() {
 
         freedObjects++;
         Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
+        //totalAllocatedBytes -= header->bytesAllocated;
         LA_FREE(header);
         Array_RemoveAt(allocs, i);
     }
     Libla_Log(LA_LOGLEVEL_DEBUG, "Freed %zu objects on sweep", freedObjects);
+    Libla_Log(LA_LOGLEVEL_DEBUG, "Now %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
 }

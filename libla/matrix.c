@@ -50,7 +50,7 @@ Matrix Matrix_Identity(size_t n) {
 }
 
 void Matrix_DestroyScalarVec(Matrix *self) {
-    GC_Free(&self->cells.asStatic);
+    GC_Free(self->cells.asStatic);
     self->cells.asStatic = NULL;
 }
 
