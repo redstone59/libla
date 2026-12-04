@@ -38,4 +38,6 @@ void Decompose_LU(Matrix a, Matrix *l, Matrix *u) {
             );
         }
     }
+
+    Matrix_Destroy(&inPlace);
 }
