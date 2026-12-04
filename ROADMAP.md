@@ -1,6 +1,6 @@
 # Roadmap for `libla`
 
-*Last updated: 3/12/26*
+*Last updated: 4/12/26*
 
 - **Data**
     - [ ] More comprehensive matrix storage
@@ -36,11 +36,11 @@
 
 - **Algorithms**
     - [x] Gaussian Elimination
-    - [ ] Gauss-Jordan Elimination
+    - [x] Gauss-Jordan Elimination
     - [x] Forward substitution
     - [x] Backward substitution
     - [ ] Matrix decompositions
-        - [ ] LU decomposition
+        - [x] LU decomposition
         - [ ] LDL^T decomposition
         - [ ] QR decomposition
         - [ ] Cholesky decomposition GG^T
