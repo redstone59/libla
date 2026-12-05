@@ -13,6 +13,8 @@ void GC_Destroy();
  * Allocates memory on the heap that the garbage collector can free.
  * 
  * @param size The number of bytes to allocate on the heap.
+ * 
+ * @returns A pointer to the allocated data.
  */
 void *GC_Alloc(size_t size);
 
@@ -28,6 +30,8 @@ void GC_Free(void *ptr);
  * 
  * @param ptr A pointer to the allocated memory to resize.
  * @param size The new number of bytes to allocate.
+ * 
+ * @returns A pointer to the reallocated data.
  */
 void *GC_Realloc(void *ptr, size_t size);
 

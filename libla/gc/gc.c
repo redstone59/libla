@@ -28,13 +28,17 @@ typedef struct AllocationArray {
     size_t capacity;
 }  AllocationArray;
 
+// TODO: make 3 arrays for generational gc
+//       each marked allocation that survives gets pushed onto the next generation
 static AllocationArray allocs;
 static bool initialised = false;
 static size_t totalAllocatedBytes = 0;
+static uint8_t allocationsMadeSinceLastCheck = 0;
 
 static bool GC_CanSweep() {
     return allocs.count >= GC_SWEEP_MINIMUM_ALLOCS &&
-           totalAllocatedBytes >= GC_SWEEP_MINIMUM_SIZE_BYTES;
+           totalAllocatedBytes >= GC_SWEEP_MINIMUM_SIZE_BYTES &&
+           allocationsMadeSinceLastCheck++ >= 25;
 }
 
 void GC_Init(size_t capacity) {
@@ -42,6 +46,7 @@ void GC_Init(size_t capacity) {
     Array_Reserve(allocs, capacity);
     initialised = true;
     totalAllocatedBytes = 0;
+    allocationsMadeSinceLastCheck = 0;
     Libla_Log(LA_LOGLEVEL_DEBUG, "Initialised garbage collector!");
 }
 
@@ -99,9 +104,10 @@ void *GC_Realloc(void *ptr, size_t size) {
 
 void GC_Mark(void *ptr) {
     GC_Header *header = (GC_Header*)ptr - 1;
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p marked", ptr);
-
+    
+    Libla_Log(LA_LOGLEVEL_VERBOSE, "Attemping to mark allocation %p", ptr);
     header->flags |= GC_MARK;
+    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p marked", ptr);
 }
 
 void GC_MakePermanent(void *ptr) {
@@ -119,10 +125,14 @@ void GC_Check() {
     }
 }
 
+// TODO: sweep could probably only do a portion of the allocated memory
+//       i.e. only sweep up to 1000 allocations so then its not *as* intensive?
+//            i think thats how incremental gc works
 void GC_Sweep() {
     Libla_Log(LA_LOGLEVEL_DEBUG, "Beginning garbage collector sweep...");
     Libla_Log(LA_LOGLEVEL_DEBUG, "Currently %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
     size_t freedObjects = 0;
+    size_t freedBytes = 0;
     for (size_t i = 0; i < allocs.count; i++) {
         void *alloc = Array_Get(allocs, i);
         GC_Header *header = (GC_Header*)alloc - 1;
@@ -139,11 +149,17 @@ void GC_Sweep() {
         }
 
         freedObjects++;
-        Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
+        freedBytes += header->bytesAllocated;
         totalAllocatedBytes -= header->bytesAllocated;
+        
         LA_FREE(header);
+
+        Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
         Array_RemoveAt(allocs, i);
     }
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Freed %zu objects on sweep", freedObjects);
+
+    allocationsMadeSinceLastCheck = 0;
+    
+    Libla_Log(LA_LOGLEVEL_DEBUG, "Freed %zu objects on sweep (%zu bytes)", freedObjects, freedBytes);
     Libla_Log(LA_LOGLEVEL_DEBUG, "Now %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
 }
