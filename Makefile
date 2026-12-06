@@ -3,12 +3,19 @@ CFLAGS=-Wall -std=c99 -lm -I.
 # is -I. necessary here?
 # seems like it's only needed for `make debug` but not `make main`.
 
+# External dependencies that require compilation
+LOGGING_FILES=./logging/logging.c
+EXTERNAL_DEP_FILES=${LOGGING_FILES}
+
+# Core `libla` files
 GC_FILES=./libla/gc/gc.c
 ALGORITHM_FILES=./libla/algorithms/gaussian_elimination.c ./libla/algorithms/decompositions/lu.c
 ARITHMETIC_FILES=./libla/arithmetic/basic.c ./libla/arithmetic/norms.c
 SOLVER_FILES=./libla/algorithms/solvers/substitutions.c
 MATRIX_STORAGE_FILES=./libla/matrix_storage/full_matrix.c ./libla/matrix_storage/scalar_matrix.c ./libla/matrix_storage/sparse_matrix.c
-FILES=./libla/matrix.c ./libla/logging.c ${MATRIX_STORAGE_FILES} ${DA_FILES} ${ALGORITHM_FILES} ${SOLVER_FILES} ${GC_FILES} ${ARITHMETIC_FILES}
+LIBLA_FILES=./libla/matrix.c ${MATRIX_STORAGE_FILES} ${ALGORITHM_FILES} ${SOLVER_FILES} ${GC_FILES} ${ARITHMETIC_FILES}
+
+FILES=${EXTERNAL_DEP_FILES} ${LIBLA_FILES}
 
 OBJECT_NAME=libla
 

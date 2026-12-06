@@ -32,6 +32,6 @@
 #endif
 typedef LA_SCALAR_TYPE Scalar;
 
-#include "logging.h"
+#include "logging/logging.h"
 
 #endif // LA_COMMON_H_

@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include <time.h>
+
 #include "libla/common.h"
 
 #define DA_REALLOC LA_REALLOC
@@ -47,18 +49,18 @@ void GC_Init(size_t capacity) {
     initialised = true;
     totalAllocatedBytes = 0;
     allocationsMadeSinceLastCheck = 0;
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Initialised garbage collector!");
+    R_Log(R_LOGLEVEL_DEBUG, "Initialised garbage collector!");
 }
 
 void GC_Destroy() {
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Destroying garbage collector...");
+    R_Log(R_LOGLEVEL_DEBUG, "Destroying garbage collector...");
     for (size_t i = 0; i < allocs.count; i++) {
         void *alloc = Array_Get(allocs, i);
         GC_Header *header = (GC_Header*)alloc - 1;
         LA_FREE(header);
     }
 
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Garbage collector destroyed! Freed %zu objects. (%zu bytes)", allocs.count, totalAllocatedBytes);
+    R_Log(R_LOGLEVEL_DEBUG, "Garbage collector destroyed! Freed %zu objects. (%zu bytes)", allocs.count, totalAllocatedBytes);
     Array_Free(allocs);
     initialised = false;
     totalAllocatedBytes = 0;
@@ -75,7 +77,7 @@ void *GC_Alloc(size_t size) {
 
     void *new = (void*)(header + 1);
     Array_Push(allocs, new);
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocated %zu bytes at %p", size, new);
+    R_Log(R_LOGLEVEL_VERBOSE, "Allocated %zu bytes at %p", size, new);
 
     return new;
 }
@@ -88,7 +90,7 @@ void GC_Free(void *ptr) {
     GC_Header *header = (GC_Header*)ptr - 1;
     totalAllocatedBytes -= header->bytesAllocated;
     LA_FREE(header);
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Freed allocation %p", ptr);
+    R_Log(R_LOGLEVEL_VERBOSE, "Freed allocation %p", ptr);
     Array_Remove(allocs, ptr);
 }
 
@@ -105,9 +107,9 @@ void *GC_Realloc(void *ptr, size_t size) {
 void GC_Mark(void *ptr) {
     GC_Header *header = (GC_Header*)ptr - 1;
     
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Attemping to mark allocation %p", ptr);
+    R_Log(R_LOGLEVEL_VERBOSE, "Attemping to mark allocation %p", ptr);
     header->flags |= GC_MARK;
-    Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p marked", ptr);
+    R_Log(R_LOGLEVEL_VERBOSE, "Allocation %p marked", ptr);
 }
 
 void GC_MakePermanent(void *ptr) {
@@ -120,7 +122,7 @@ void GC_MakePermanent(void *ptr) {
 
 void GC_Check() {
     if (GC_CanSweep()) {
-        Libla_Log(LA_LOGLEVEL_DEBUG, "Minimum sweep requirements met! Doing sweep now!");
+        R_Log(R_LOGLEVEL_DEBUG, "Minimum sweep requirements met! Doing sweep now!");
         GC_Sweep();
     }
 }
@@ -129,22 +131,24 @@ void GC_Check() {
 //       i.e. only sweep up to 1000 allocations so then its not *as* intensive?
 //            i think thats how incremental gc works
 void GC_Sweep() {
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Beginning garbage collector sweep...");
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Currently %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
+    R_Log(R_LOGLEVEL_DEBUG, "Beginning garbage collector sweep...");
+    R_Log(R_LOGLEVEL_DEBUG, "Currently %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
     size_t freedObjects = 0;
     size_t freedBytes = 0;
+
+    clock_t startClock = clock();
     for (size_t i = 0; i < allocs.count; i++) {
         void *alloc = Array_Get(allocs, i);
         GC_Header *header = (GC_Header*)alloc - 1;
 
         if ((header->flags & GC_UNDESTROYABLE) != 0) {
-            // Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p kept (indestructible)", alloc.ptr);
+            // R_Log(R_LOGLEVEL_VERBOSE, "Allocation %p kept (indestructible)", alloc.ptr);
             continue;
         }
 
         if ((header->flags & GC_MARK) != 0) {
             header->flags &= ~GC_MARK;
-            // Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p kept (marked) %d", alloc.ptr, alloc.flags & GC_MARK);
+            // R_Log(R_LOGLEVEL_VERBOSE, "Allocation %p kept (marked) %d", alloc.ptr, alloc.flags & GC_MARK);
             continue;
         }
 
@@ -154,12 +158,13 @@ void GC_Sweep() {
         
         LA_FREE(header);
 
-        Libla_Log(LA_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
+        R_Log(R_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
         Array_RemoveAt(allocs, i);
     }
+    R_Log(R_LOGLEVEL_DEBUG, "Sweep completed in %fs!", (double)(clock() - startClock) / CLOCKS_PER_SEC);
 
     allocationsMadeSinceLastCheck = 0;
     
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Freed %zu objects on sweep (%zu bytes)", freedObjects, freedBytes);
-    Libla_Log(LA_LOGLEVEL_DEBUG, "Now %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
+    R_Log(R_LOGLEVEL_DEBUG, "Freed %zu objects on sweep (%zu bytes)", freedObjects, freedBytes);
+    R_Log(R_LOGLEVEL_DEBUG, "Now %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
 }
