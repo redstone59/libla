@@ -64,3 +64,4 @@
         - [x] Pull `gc` outside of `libla`
     - [ ] Allow ranges to be backwards
     - [ ] Allow ranges to have arbitrary step size
+    - [ ] Some way to make a "scratch space" scope where all allocations happen on an arena so it can be freed at once.
