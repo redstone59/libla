@@ -55,8 +55,8 @@
     - [ ] Some way to test if this shit is good on other platforms
     - [ ] Build into stb-style single-header library(?)
     - [x] Logging system (i.e. warn floating point error, etc.)
-        - [ ] Write log to other file streams other than `stderr`
-        - [ ] Pull outside of `libla` directory
+        - [x] Write log to other file streams other than `stderr`
+        - [x] Pull outside of `libla` directory
     - [x] Make `DynamicArray` type generic
     - [ ] Modularity
         - [x] Pull `logging` outside of `libla`

@@ -53,7 +53,7 @@ shared: ${FILES}
 	@mv ${OBJECT_NAME}.so build
 
 debug: ${FILES}
-	${CC} ${CFLAGS} -ggdb -fsanitize=address -DLA_LOG_THRESHOLD=LA_LOGLEVEL_DEBUG -o main main.c ${FILES} 
+	${CC} ${CFLAGS} -ggdb -fsanitize=address -DR_LOG_THRESHOLD=R_LOGLEVEL_DEBUG -DR_LOG_NO_COLOUR -o main main.c ${FILES} 
 	@mv main build
 
 test:
