@@ -1,19 +1,19 @@
 #ifndef RGC_H_
 #define RGC_H_
 
-#ifndef GC__ALLOC
+#ifndef GC_ALLOC
 #   include <stdlib.h>
-#   define GC__ALLOC malloc
+#   define GC_ALLOC malloc
 #endif
 
-#ifndef GC__FREE
+#ifndef GC_FREE
 #   include <stdlib.h>
-#   define GC__FREE free
+#   define GC_FREE free
 #endif
 
-#ifndef GC__REALLOC
+#ifndef GC_REALLOC
 #   include <stdlib.h>
-#   define GC__REALLOC realloc
+#   define GC_REALLOC realloc
 #endif
 
 #include <stddef.h>
