@@ -17,6 +17,7 @@
     - [x] Ability to decouple from `libc` memory functions
     - [x] Use of arenas or a garbage collector to prevent leaks
         - [x] Potentially change garbage collector to hashmap/fat pointer for speed (if it is actually faster)
+        - [ ] Change `rgc` to generational garbage collector?
 
 - **Matrix operations**
     - [x] Basic matrix-matrix arithmetic
