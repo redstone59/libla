@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#include "libla/gc/gc.h"
+#include "rgc/gc.h"
 
 #include "libla/matrix.h"
 #include "libla/arithmetic.h"
@@ -42,19 +42,12 @@ int main(int argc, char** argv) {
 
     printf("det(A) = %f\n", Matrix_Det(A));
 
-    Matrix insuranceP = Matrix_New(5, 5, (Scalar[25]) {
-        0.25,   0.75,     0,    0,    0,
-        0.25,      0,  0.75,    0,    0,
-        0.125, 0.125,     0, 0.75,    0,
-        0.125,     0, 0.125,    0, 0.75,
-        0.125,     0, 0.125,    0, 0.75
-    });
+    size_t testSize = 5;
+    Matrix insuranceP = Matrix_Identity(testSize);
+    Matrix_SetCell(&insuranceP, 0, testSize - 1, 1);
 
     Matrix pn = Matrix_Copy(insuranceP);    
     for (int i = 0; i < 1000000; i++) {
-        if (i % 100 == 0) {
-            printf("At iteration %d\n", i);
-        }
         pn = Matrix_Multiply(pn, insuranceP);
     }
     Matrix_Print(&pn, "%f");

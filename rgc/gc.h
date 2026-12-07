@@ -1,5 +1,20 @@
-#ifndef LA_GC_H_
-#define LA_GC_H_
+#ifndef RGC_H_
+#define RGC_H_
+
+#ifndef GC__ALLOC
+#   include <stdlib.h>
+#   define GC__ALLOC malloc
+#endif
+
+#ifndef GC__FREE
+#   include <stdlib.h>
+#   define GC__FREE free
+#endif
+
+#ifndef GC__REALLOC
+#   include <stdlib.h>
+#   define GC__REALLOC realloc
+#endif
 
 #include <stddef.h>
 
@@ -61,4 +76,4 @@ void GC_Check();
  */
 void GC_Sweep();
 
-#endif // LA_GC_H_
+#endif // RGC_H_

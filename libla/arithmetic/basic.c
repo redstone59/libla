@@ -1,7 +1,8 @@
 #include "basic.h"
 
+#include "rgc/gc.h"
+
 #include "libla/common.h"
-#include "libla/gc/gc.h"
 #include "libla/matrix_storage/scalar_matrix.h"
 
 #include "libla/algorithms/algorithms.h"

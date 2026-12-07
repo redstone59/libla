@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #include "libla/common.h"
-#include "libla/gc/gc.h"
+#include "rgc/gc.h"
 
 #define LA_SPARSE_ROW_VEC_INDEX 0
 #define LA_SPARSE_COL_VEC_INDEX 1

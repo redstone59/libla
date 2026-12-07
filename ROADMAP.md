@@ -1,6 +1,6 @@
 # Roadmap for `libla`
 
-*Last updated: 4/12/26*
+*Last updated: 7/12/26*
 
 - **Data**
     - [ ] More comprehensive matrix storage
@@ -59,8 +59,8 @@
         - [ ] Pull outside of `libla` directory
     - [x] Make `DynamicArray` type generic
     - [ ] Modularity
-        - [ ] Pull `logging` outside of `libla`
+        - [x] Pull `logging` outside of `libla`
         - [x] Pull `array` outside of `libla`
-        - [ ] Pull `gc` outside of `libla`
+        - [x] Pull `gc` outside of `libla`
     - [ ] Allow ranges to be backwards
     - [ ] Allow ranges to have arbitrary step size

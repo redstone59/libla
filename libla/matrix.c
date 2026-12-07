@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "common.h"
-#include "gc/gc.h"
+#include "rgc/gc.h"
 
 #include "matrix_storage/full_matrix.h"
 

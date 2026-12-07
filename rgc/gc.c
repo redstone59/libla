@@ -6,11 +6,11 @@
 
 #include <time.h>
 
-#include "libla/common.h"
-
-#define DA_REALLOC LA_REALLOC
-#define DA_FREE LA_FREE
+#define DA_REALLOC GC__REALLOC
+#define DA_FREE GC__FREE
 #include "da/da.h"
+
+#include "logging/logging.h"
 
 typedef enum GC_FlagPositions {
     GC_MARK = 1 << 0,
@@ -35,12 +35,12 @@ typedef struct AllocationArray {
 static AllocationArray allocs;
 static bool initialised = false;
 static size_t totalAllocatedBytes = 0;
-static uint8_t allocationsMadeSinceLastCheck = 0;
+static uint8_t checksMadesSinceLastSweep = 0;
 
 static bool GC_CanSweep() {
     return allocs.count >= GC_SWEEP_MINIMUM_ALLOCS &&
            totalAllocatedBytes >= GC_SWEEP_MINIMUM_SIZE_BYTES &&
-           allocationsMadeSinceLastCheck++ >= 25;
+           checksMadesSinceLastSweep++ >= 25;
 }
 
 void GC_Init(size_t capacity) {
@@ -48,7 +48,7 @@ void GC_Init(size_t capacity) {
     Array_Reserve(allocs, capacity);
     initialised = true;
     totalAllocatedBytes = 0;
-    allocationsMadeSinceLastCheck = 0;
+    checksMadesSinceLastSweep = 0;
     R_Log(R_LOGLEVEL_DEBUG, "Initialised garbage collector!");
 }
 
@@ -57,7 +57,7 @@ void GC_Destroy() {
     for (size_t i = 0; i < allocs.count; i++) {
         void *alloc = Array_Get(allocs, i);
         GC_Header *header = (GC_Header*)alloc - 1;
-        LA_FREE(header);
+        GC__FREE(header);
     }
 
     R_Log(R_LOGLEVEL_DEBUG, "Garbage collector destroyed! Freed %zu objects. (%zu bytes)", allocs.count, totalAllocatedBytes);
@@ -67,7 +67,7 @@ void GC_Destroy() {
 }
 
 void *GC_Alloc(size_t size) {
-    GC_Header *header = LA_ALLOC(sizeof(GC_Header) + size);
+    GC_Header *header = GC__ALLOC(sizeof(GC_Header) + size);
     memset(header, 0, sizeof(GC_Header));
     header->bytesAllocated = size;
     header->flags = GC_MARK;
@@ -89,14 +89,14 @@ void GC_Free(void *ptr) {
 
     GC_Header *header = (GC_Header*)ptr - 1;
     totalAllocatedBytes -= header->bytesAllocated;
-    LA_FREE(header);
+    GC__FREE(header);
     R_Log(R_LOGLEVEL_VERBOSE, "Freed allocation %p", ptr);
     Array_Remove(allocs, ptr);
 }
 
 void *GC_Realloc(void *ptr, size_t size) {
     GC_Header *header = (GC_Header*)ptr - 1;
-    header = LA_REALLOC(ptr, sizeof(GC_Header) + size);
+    header = GC__REALLOC(ptr, sizeof(GC_Header) + size);
     totalAllocatedBytes += size - header->bytesAllocated;
     header->bytesAllocated = size;
 
@@ -156,14 +156,14 @@ void GC_Sweep() {
         freedBytes += header->bytesAllocated;
         totalAllocatedBytes -= header->bytesAllocated;
         
-        LA_FREE(header);
+        GC__FREE(header);
 
         R_Log(R_LOGLEVEL_VERBOSE, "Allocation %p freed on sweep", alloc);
         Array_RemoveAt(allocs, i);
     }
     R_Log(R_LOGLEVEL_DEBUG, "Sweep completed in %fs!", (double)(clock() - startClock) / CLOCKS_PER_SEC);
 
-    allocationsMadeSinceLastCheck = 0;
+    checksMadesSinceLastSweep = 0;
     
     R_Log(R_LOGLEVEL_DEBUG, "Freed %zu objects on sweep (%zu bytes)", freedObjects, freedBytes);
     R_Log(R_LOGLEVEL_DEBUG, "Now %zu allocations (%zu bytes)", allocs.count, totalAllocatedBytes);
